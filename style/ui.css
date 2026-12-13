@@ -73,8 +73,14 @@ ul {
     width: 1.5rem;
     height: 1.5rem;
     padding: .5rem;
+    z-index: 10;
     svg {
         fill: var(--gray-light);
+    }
+}
+.icon:active {
+    svg {
+        fill: white;
     }
 }
 
