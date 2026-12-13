@@ -59,8 +59,8 @@ ul {
             width: .5rem;
             fill: white;
         }
-        &:hover {
-            filter: drop-shadow(0 0 var(--glow-blur) var(--glow-color));
+        &:active {
+            filter: drop-shadow(0 0 10px var(--glow-color));
         }
     }
     #soundBtn {
@@ -149,7 +149,7 @@ ul {
 }
 .win .shape-container {
     opacity: 0;
-    filter: drop-shadow(0 0 var(--glow-blur) var(--glow-color));
+    filter: drop-shadow(0 0 10px var(--glow-color));
     transition: opacity .5s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 @keyframes pop {

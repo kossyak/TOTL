@@ -19,6 +19,8 @@ let startTime = 0
 let startBlur = 0
 let isGlowing = false
 
+const logo = document.querySelector('.logo')
+
 function animate(timestamp) {
 	if (!startTime) startTime = timestamp
 
@@ -31,7 +33,7 @@ function animate(timestamp) {
 
 	currentBlur = startBlur + (targetBlur - startBlur) * ease
 
-	document.body.style.setProperty('--glow-blur', `${currentBlur.toFixed(2)}px`)
+	logo.style.setProperty('--glow-blur', `${currentBlur.toFixed(2)}px`)
 
 	if (progress === 1) {
 		startBlur = currentBlur
