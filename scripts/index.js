@@ -124,4 +124,3 @@ function enterFullscreenOnFirstInteraction() {
 }
 
 window.addEventListener('click', enterFullscreenOnFirstInteraction, { once: true })
-document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false })

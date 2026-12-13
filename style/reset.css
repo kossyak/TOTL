@@ -59,6 +59,7 @@ svg {
   max-width: 100%;
   height: min-content;
   display: block;
+  pointer-events: none;
 }
 
 address {
