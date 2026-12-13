@@ -2,9 +2,6 @@ html {
     font-size: var(--size);
 }
 body {
-    height: 100dvh;
-    width: 100vw;
-    margin: 0;
     position: relative;
     color: white;
     font-size: .5rem;
@@ -16,6 +13,17 @@ body {
     --gray-light: #444;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
+}
+
+html, body {
+    height: 100dvh;
+    width: 100vw;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 @media screen and (orientation: portrait) {

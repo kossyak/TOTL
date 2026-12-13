@@ -119,8 +119,10 @@ function enterFullscreenOnFirstInteraction() {
 		} else if (el.webkitRequestFullscreen) {
 			el.webkitRequestFullscreen()
 		}
+		console.log(1)
 	}
-	window.removeEventListener('pointerdown', enterFullscreenOnFirstInteraction)
+	window.removeEventListener('click', enterFullscreenOnFirstInteraction)
 }
 
-window.addEventListener('pointerdown', enterFullscreenOnFirstInteraction, { once: true })
+window.addEventListener('click', enterFullscreenOnFirstInteraction, { once: true })
+document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false })
