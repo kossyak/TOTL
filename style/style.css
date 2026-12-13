@@ -38,6 +38,17 @@ html, body {
         transform-origin: top left;
         overflow: hidden;
     }
+    body:after {
+        content: "Please rotate your device and unlock screen rotation.";
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        inset: 0;
+        background-color: black;
+        z-index: 11;
+    }
 }
 
 [hidden] {
