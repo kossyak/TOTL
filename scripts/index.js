@@ -110,3 +110,17 @@ soundBtn.onclick = () => {
 
 shareBtn.onclick = () => share()
 hintBtn.onclick = () => share(num)
+
+function enterFullscreenOnFirstInteraction() {
+	const el = document.documentElement
+	if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+		if (el.requestFullscreen) {
+			el.requestFullscreen().catch(() => {})
+		} else if (el.webkitRequestFullscreen) {
+			el.webkitRequestFullscreen()
+		}
+	}
+	window.removeEventListener('pointerdown', enterFullscreenOnFirstInteraction)
+}
+
+window.addEventListener('pointerdown', enterFullscreenOnFirstInteraction, { once: true })
