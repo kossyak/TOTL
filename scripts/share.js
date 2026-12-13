@@ -1,17 +1,18 @@
 export async function share(l) {
-	const shareData = {
-		title: document.title,
-		text: 'Minimalist logic game with 99 handcrafted levels. No ads, no downloads. ' + (l ? `Can you help me beat Level ${l}?` : 'How far can you get?'),
-		url: window.location.origin + window.location.pathname + (l ? ('?level=' + l) : '')
-	}
-	console.log(shareData)
+	const url = window.location.origin + window.location.pathname + (l ? ('?level=' + l) : '')
+	const text = 'Minimalist logic game with 99 handcrafted levels. No ads, no downloads. ' +
+		(l ? `Can you help me beat Level ${l}?` : 'How far can you get?');
+	const fullMessage = `${text} ${url}`
 	if (navigator.share) {
 		try {
-			await navigator.share(shareData)
+			await navigator.share({
+				title: document.title,
+				text: fullMessage
+			})
 		} catch {}
 	} else {
 		try {
-			await navigator.clipboard.writeText(shareData.url)
+			await navigator.clipboard.writeText(fullMessage)
 		} catch {}
 	}
 }

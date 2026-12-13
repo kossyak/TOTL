@@ -119,7 +119,6 @@ function enterFullscreenOnFirstInteraction() {
 		} else if (el.webkitRequestFullscreen) {
 			el.webkitRequestFullscreen()
 		}
-		console.log(1)
 	}
 	window.removeEventListener('click', enterFullscreenOnFirstInteraction)
 }
