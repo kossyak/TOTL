@@ -1,0 +1,140 @@
+.tooltip {
+    background-color: #222222;
+    color: inherit;
+    position: absolute;
+    bottom: auto;
+    margin: 0;
+    width: max-content;
+    z-index: 9;
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty));
+    > div {
+        padding: .6em;
+        line-height: 1.3;
+        font-size: 16px;
+    }
+    --offset: 16px;
+    --arrow-w: 8px;
+    --arrow-h: 5px;
+}
+
+.tooltip.show {
+    opacity: 1;
+    transition: opacity .3s ease-out;
+    will-change: transform, opacity;
+    z-index: 10;
+}
+[position="default"] {
+    position: absolute;
+    width: max-content;
+    margin-left: 50%;
+    bottom: var(--offset);
+    transform: translate(-50%, 0);
+}
+
+[position="top-left"] {
+    padding-top: var(--arrow-h);
+    margin-top: var(--offset);
+    transform-origin: left bottom;
+    clip-path: polygon(
+            0 0,
+            var(--arrow-w) var(--arrow-h),
+            100% var(--arrow-h),
+            100% 100%,
+            0 100%
+    );
+}
+[position="top-center"] {
+    padding-top: var(--arrow-h);
+    margin-top: var(--offset);
+    transform-origin: center bottom;
+    clip-path: polygon(
+            0 var(--arrow-h),
+            calc(50% - var(--arrow-w)) var(--arrow-h),
+            50% 0,
+            calc(50% + var(--arrow-w)) var(--arrow-h),
+            100% var(--arrow-h),
+            100% 100%,
+            0 100%
+    );
+}
+[position="top-right"] {
+    padding-top: var(--arrow-h);
+    margin-top: var(--offset);
+    transform-origin: right bottom;
+    clip-path: polygon(
+            0 var(--arrow-h),
+            calc(100% - var(--arrow-w)) var(--arrow-h),
+            100% 0,
+            100% 100%,
+            0 100%
+    );
+}
+[position="center-left"] {
+    padding-left: var(--arrow-h);
+    margin-left: var(--offset);
+    transform-origin: left center;
+    clip-path: polygon(
+            var(--arrow-h) 0,
+            100% 0,
+            100% 100%,
+            var(--arrow-h) 100%,
+            var(--arrow-h) calc(50% + var(--arrow-w)),
+            0 50%,
+            var(--arrow-h) calc(50% - var(--arrow-w))
+    );
+}
+[position="center-right"] {
+    padding-right: var(--arrow-h);
+    margin-left: calc(-1 * var(--offset));
+    transform-origin: right center;
+    clip-path: polygon(
+            0 0,
+            calc(100% - var(--arrow-h)) 0,
+            calc(100% - var(--arrow-h)) calc(50% - var(--arrow-w)),
+            100% 50%,
+            calc(100% - var(--arrow-h)) calc(50% + var(--arrow-w)),
+            calc(100% - var(--arrow-h)) 100%,
+            0 100%
+    );
+}
+[position="bottom-left"] {
+    padding-bottom: var(--arrow-h);
+    margin-top: calc(-1 * var(--offset));
+    transform-origin: left top;
+    clip-path: polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - var(--arrow-h)),
+            var(--arrow-w) calc(100% - var(--arrow-h)),
+            0 100%
+    );
+}
+
+[position="bottom-center"] {
+    padding-bottom: var(--arrow-h);
+    margin-top: calc(-1 * var(--offset));
+    transform-origin: center top;
+    clip-path: polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - var(--arrow-h)),
+            calc(50% + var(--arrow-w)) calc(100% - var(--arrow-h)),
+            50% 100%,
+            calc(50% - var(--arrow-w)) calc(100% - var(--arrow-h)),
+            0 calc(100% - var(--arrow-h))
+    );
+}
+
+[position="bottom-right"] {
+    padding-bottom: var(--arrow-h);
+    margin-top: calc(-1 * var(--offset));
+    transform-origin: right top;
+    clip-path: polygon(
+            0 0,
+            100% 0,
+            100% 100%,
+            calc(100% - var(--arrow-w)) calc(100% - var(--arrow-h)),
+            0 calc(100% - var(--arrow-h))
+    );
+}

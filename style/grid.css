@@ -1,0 +1,104 @@
+.shape-container.hints {
+    rect {
+        fill: #dadada;
+        pointer-events: none;
+    }
+}
+#grid {
+    position: relative;
+    margin: auto;
+}
+#grid > div {
+    display: flex;
+    flex-wrap: wrap;
+}
+#grid:after {
+    content: "";
+    position: absolute;
+    top: calc(2 * var(--size));
+    left: calc(5 * var(--size));
+    width: calc(5 * var(--size));
+    height: calc(5 * var(--size));
+    border: 1px solid #dadada;
+    box-sizing: border-box;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, .8));
+    pointer-events: none;
+    z-index: 1;
+}
+.cell {
+    outline: 1px solid var(--gray);
+    box-sizing: border-box;
+}
+#grid > .editor {
+    &:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: calc(5 * var(--size));
+        height: calc(5 * var(--size));
+        border: 1px solid #555;
+        box-sizing: border-box;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .cell.active {
+        background-color: white;
+        opacity: .2;
+    }
+    .cell.lock {
+        opacity: .1;
+        pointer-events: none;
+    }
+}
+
+
+.shape-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    cursor: grab;
+    pointer-events: none;
+    transition: transform .1s ease-out;
+
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: transform;
+    svg {
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        overflow: visible;
+    }
+}
+
+.shape-container:active {
+    cursor: grabbing;
+    transition: none;
+    z-index: 2;
+}
+
+.shape-rect {
+    pointer-events: all;
+    shape-rendering: crispEdges;
+}
+
+.shape-container.is-dragging {
+    cursor: grabbing;
+    transition: none;
+    z-index: 10;
+}
+
+.shape-ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: transform .08s ease-out, opacity .12s ease;
+    filter: brightness(.6);
+}
+.ghost-rect {
+    shape-rendering: crispEdges;
+}

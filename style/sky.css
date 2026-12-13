@@ -1,0 +1,40 @@
+#sky {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(180deg,#000000 70%, #101010 100%);
+    overflow: hidden;
+    pointer-events: none;
+    > div {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background-color: #ffffff;
+        border-radius: 50%;
+        will-change: transform;
+        pointer-events: none;
+    }
+}
+@keyframes blinkStar {
+    0%, 100% { opacity: var(--star-min-opacity); }
+    50% { opacity: var(--star-max-opacity); }
+}
+
+@keyframes shootingStarAnim {
+    0% {
+        transform: var(--star-direction) rotate(var(--star-angle)) translateX(0px);
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        transform: var(--star-direction) rotate(var(--star-angle)) translateX(var(--star-distance));
+        opacity: 0;
+    }
+}
