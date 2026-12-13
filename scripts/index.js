@@ -9,6 +9,7 @@ import { squares } from './squares.js'
 import { calculateSize } from './calculateSize.js'
 import { share } from './share.js'
 import { screen } from './screen.js'
+import './logoEffect.js'
 
 const menuBtn = document.getElementById('menuBtn')
 const soundBtn = document.getElementById('soundBtn')

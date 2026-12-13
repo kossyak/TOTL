@@ -31,7 +31,7 @@ function animate(timestamp) {
 
 	currentBlur = startBlur + (targetBlur - startBlur) * ease
 
-	// document.body.style.setProperty('--glow-blur', `${currentBlur.toFixed(2)}px`)
+	document.body.style.setProperty('--glow-blur', `${currentBlur.toFixed(2)}px`)
 
 	if (progress === 1) {
 		startBlur = currentBlur
