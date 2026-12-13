@@ -9,7 +9,7 @@ class GridGame {
 		this.gridHeight = params.h ?? 9;
 		this.next = typeof params.next === 'function' ? params.next : null;
 		this.debug = Boolean(params.debug);
-		this.touchOffsetCells = params.touchOffsetCells ?? 0;
+		this.touchOffsetCells = params.touchOffsetCells ?? 0.2;
 		this.touchHitRadius = params.touchHitRadius ?? 14;
 		this.win = false;
 		this.winArea = {
