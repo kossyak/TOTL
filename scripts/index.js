@@ -27,6 +27,8 @@ const numbersUpdate = numbers(size)
 const showScreen = screen()
 squares()
 
+let isFinal = false
+
 const next = () => {
 	if (numUrl) {
 		return true
@@ -35,6 +37,7 @@ const next = () => {
 		num = 1
 		levelNumber.textContent = num
 		localStorage.setItem('level', num)
+		isFinal = true
 		return true
 	}
 	delay(500).then(() => {
@@ -85,8 +88,11 @@ playBtn.onclick = () => {
 	if (!localStorage.getItem('level')) {
 		reset()
 	}
-	numbersUpdate(num)
-	generate(num)
+	if (numUrl || isFinal) {
+		numbersUpdate(num)
+		generate(num)
+		isFinal = false
+	}
 	showScreen('game')
 }
 
