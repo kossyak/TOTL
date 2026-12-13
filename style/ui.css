@@ -36,6 +36,7 @@
     width: 4rem;
     opacity: .2;
     margin: 0 auto;
+    display: none;
 }
 .dialog {
     width: max-content;
