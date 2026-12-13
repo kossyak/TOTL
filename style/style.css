@@ -29,17 +29,16 @@ html, body {
 @media screen and (orientation: portrait) {
     body {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100dvh;
-        height: 100dvw;
-        margin: 0;
-        transform: rotate(90deg) translateY(-100%);
-        transform-origin: top left;
+        inset: 0;
+        /*transform: rotate(90deg) translateY(-100%);*/
+
         overflow: hidden;
     }
     body:after {
+        padding: 1rem;
         content: "Please rotate your device and unlock screen rotation.";
+        text-align: center;
+        line-height: 1rem;
         color: white;
         display: flex;
         align-items: center;
