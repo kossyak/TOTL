@@ -4,6 +4,18 @@
     left: 13.5rem;
     fill: #222;
 }
+
+section.info {
+    padding: 1rem;
+    text-align: center;
+    line-height: 1rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: black;
+}
+
 @keyframes fadeIn {
     0% {
         opacity: 0;
@@ -82,6 +94,7 @@ ul {
 .icon:active {
     svg {
         fill: white;
+        filter: drop-shadow(0 0 10px var(--glow-color));
     }
 }
 

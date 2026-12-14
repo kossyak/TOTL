@@ -1,10 +1,10 @@
 export function screen() {
-	const screens = ['menu', 'game']
-	let prevScreen = ''
+	const screens = ['menu', 'game', 'info']
 	let currentScreen = 'menu'
-
 	return (name) => {
-		prevScreen = currentScreen
+		if (!name) {
+			name = currentScreen
+		}
 		const prev = document.body.querySelector('section.active')
 		if (prev) {
 			prev.inert = true

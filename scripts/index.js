@@ -10,6 +10,7 @@ import { calculateSize } from './calculateSize.js'
 import { share } from './share.js'
 import { screen } from './screen.js'
 import './logoEffect.js'
+import { checkLevelUrl } from './checkLevelUrl.js'
 
 const menuBtn = document.getElementById('menuBtn')
 const soundBtn = document.getElementById('soundBtn')
@@ -20,10 +21,7 @@ const levelNumber = document.querySelector('.level-number')
 const gridContainer = document.getElementById('grid')
 
 const size = calculateSize()
-
-const paramsUrl = new URLSearchParams(window.location.search);
-let numUrl = Number(paramsUrl.get('level'))
-
+let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
 const numbersUpdate = numbers(size)
 const showScreen = screen()
 squares()
@@ -98,10 +96,8 @@ playBtn.onclick = () => {
 }
 
 menuBtn.onclick = () => {
-	numUrl = null
-	paramsUrl.delete('level');
-	const newSearch = paramsUrl.toString() ? `?${paramsUrl.toString()}` : ''
-	window.history.replaceState({}, '', window.location.pathname + newSearch)
+	// numUrl = null
+	clearLevel()
 	showScreen('menu')
 }
 
@@ -125,3 +121,16 @@ function enterFullscreenOnFirstInteraction() {
 }
 
 window.addEventListener('click', enterFullscreenOnFirstInteraction, { once: true })
+
+const portraitQuery = window.matchMedia('(orientation: portrait)')
+
+function handleOrientationChange(e) {
+	if (e.matches) {
+		showScreen('info')
+	} else {
+		showScreen(numUrl ? 'game' : 'menu')
+	}
+}
+
+handleOrientationChange(portraitQuery)
+portraitQuery.addEventListener('change', handleOrientationChange)
