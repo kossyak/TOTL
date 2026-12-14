@@ -11,6 +11,7 @@ import { screen } from './screen.js'
 import './logoEffect.js'
 import './system.js'
 import { checkLevelUrl } from './checkLevelUrl.js'
+import { install } from './install.js'
 
 const menuBtn = document.getElementById('menuBtn')
 const soundBtn = document.getElementById('soundBtn')
@@ -18,7 +19,6 @@ const playBtn = document.getElementById('playBtn')
 const hintBtn = document.getElementById('hintBtn')
 const shareBtn = document.getElementById('shareBtn')
 const nextBtn = document.getElementById('nextBtn')
-const installBtn = document.getElementById('installBtn')
 const levelNumber = document.querySelector('.level-number')
 const dialogLevelNumber = document.querySelector('.dialog-level-number')
 const gridContainer = document.getElementById('grid')
@@ -28,6 +28,7 @@ const size = calculateSize()
 let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
 const numbersUpdate = numbers(size)
 const showScreen = screen()
+const updateInstallLevel = install()
 squares()
 
 let isStart = true
@@ -43,12 +44,13 @@ const next = () => {
 	}
 	localStorage.setItem('level', num)
 	dialogLevelNumber.textContent = num
-	if (num > 1) installBtn.hidden = false // ?
+	updateInstallLevel(num)
 	dialog.showModal()
 }
 
 const generate = (n) => {
 	delay(300).then(() => {
+		gridContainer.classList.remove('win')
 		const nextMatrix = generateLevel(levels[n], params.w, params.h)
 		const nextSolution = levels[n]
 		game.loadLevel(nextMatrix, nextSolution)
@@ -56,7 +58,6 @@ const generate = (n) => {
 }
 
 nextBtn.onclick = () => {
-	gridContainer.classList.remove('win')
 	dialog.close()
 	delay(300).then(() => {
 		levelNumber.textContent = num
@@ -77,8 +78,8 @@ window.addEventListener('resize', () => {
 new StarrySky('#sky', 1)
 
 let num = Number(localStorage.getItem('level') || 0)
-
 levelNumber.textContent = num
+updateInstallLevel(num)
 
 if (numUrl) {
 	numbersUpdate(numUrl)
@@ -89,7 +90,6 @@ if (numUrl) {
 }
 
 playBtn.onclick = () => {
-	gridContainer.classList.remove('win')
 	if (!localStorage.getItem('level')) {
 		levelNumber.textContent = num
 		numbersUpdate(num)

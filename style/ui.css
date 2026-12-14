@@ -215,6 +215,12 @@ dialog {
         font-size: .5rem;
         padding: .3rem;
     }
+    .lock {
+        pointer-events: none;
+        opacity: .5;
+        font-weight: normal;
+        font-size: .4rem;
+    }
     &::backdrop {
         background-color: rgba(0, 0, 0, 0);
     }

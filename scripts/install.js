@@ -1,39 +1,51 @@
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-	|| window.navigator.standalone === true;
+export function install() {
+	const installBtn = document.getElementById('installBtn')
+	if (!installBtn) return () => {}
 
-const installBtn = document.getElementById('install-btn');
-let deferredPrompt = null;
-
-// Если уже установлено — прячем кнопку навсегда
-if (isStandalone) {
-	installBtn.style.display = 'none';
-}
-
-// 1. Для Android / Chrome / Edge (ловим системное событие установки)
-window.addEventListener('beforeinstallprompt', (e) => {
-	e.preventDefault();
-	deferredPrompt = e;
-	installBtn.style.display = 'inline-flex'; // показываем кнопку
-});
-
-// 2. Для iOS (Safari не поддерживает beforeinstallprompt, показываем кнопку вручную)
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-if (isIOS && !isStandalone) {
-	installBtn.style.display = 'inline-flex';
-}
-
-// Обработка нажатия на кнопку Install
-installBtn.addEventListener('click', async () => {
-	if (deferredPrompt) {
-		// На Android сразу вызываем системное окно установки в 1 клик
-		deferredPrompt.prompt();
-		const { outcome } = await deferredPrompt.userChoice;
-		if (outcome === 'accepted') {
-			installBtn.style.display = 'none';
-		}
-		deferredPrompt = null;
-	} else if (isIOS) {
-		// На iOS показываем короткую визуальную подсказку
-		showIOSInstallModal();
+	const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+	if (isStandalone) {
+		installBtn.hidden = true
+		return () => {}
 	}
-});
+
+	let deferredPrompt = null
+	let canInstall = false
+	let currentLevel = 1
+
+	const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream
+
+	if (isIOS) {
+		canInstall = true
+		installBtn.textContent = 'Install: Tap Share → Add to Home Screen'
+		installBtn.classList.add('lock')
+	}
+
+	function updateVisibility() {
+		installBtn.hidden = !(canInstall && currentLevel > 1)
+	}
+
+	window.addEventListener('beforeinstallprompt', (e) => {
+		e.preventDefault()
+		deferredPrompt = e
+		canInstall = true
+		updateVisibility()
+	})
+
+	installBtn.onclick = async () => {
+		if (!deferredPrompt) return
+
+		deferredPrompt.prompt()
+		const { outcome } = await deferredPrompt.userChoice
+		if (outcome === 'accepted') {
+			canInstall = false
+			updateVisibility()
+		}
+		deferredPrompt = null
+	}
+
+	return (num) => {
+		currentLevel = num
+		updateVisibility()
+	}
+}
