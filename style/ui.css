@@ -168,7 +168,7 @@ ul {
 .animate-pop {
     animation: pop .4s cubic-bezier(0.55, 0, 1, 0.45) both;
 }
-.win .shape-container {
+.win .shape-container:not(:active) {
     opacity: 0;
     filter: drop-shadow(0 0 10px var(--glow-color));
     transition: opacity .5s cubic-bezier(0.1, 0.9, 0.2, 1) .2s;
@@ -187,11 +187,12 @@ dialog {
     filter: drop-shadow(0 0 10px var(--glow-color));
     opacity: 0;
     transition:
-            opacity .2s cubic-bezier(0.1, 0.9, 0.2, 1) .5s,
-            overlay .2s cubic-bezier(0.1, 0.9, 0.2, 1) allow-discrete,
-            display .2s cubic-bezier(0.1, 0.9, 0.2, 1) allow-discrete;
+            opacity .3s cubic-bezier(0.1, 0.9, 0.2, 1) .5s,
+            overlay .3s cubic-bezier(0.1, 0.9, 0.2, 1) allow-discrete,
+            display .3s cubic-bezier(0.1, 0.9, 0.2, 1) allow-discrete;
 
     .content {
+        opacity: 0;
         min-height: calc(5rem + 2px);
         padding: .5rem;
         display: flex;
@@ -219,13 +220,21 @@ dialog {
     }
 }
 
+
 dialog[open] {
     opacity: 1;
+    .content {
+        opacity: 1;
+        transition: opacity .8s cubic-bezier(0.4, 0, 0.2, 1) .5s;
+    }
 }
 
 @starting-style {
     dialog[open] {
         opacity: 0;
+        .content {
+            opacity: 0;
+        }
     }
 }
 

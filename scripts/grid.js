@@ -465,11 +465,14 @@ class GridGame {
 	}
 
 	triggerHaptic(duration = 6) {
-		if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+		if (
+			typeof navigator !== 'undefined' &&
+			typeof navigator.vibrate === 'function' &&
+			(!navigator.userActivation || navigator.userActivation.hasBeenActive)
+		) {
 			try {
-				navigator.vibrate(duration);
+				navigator.vibrate(duration)
 			} catch (_) {
-				// Игнорируем ограничения браузера
 			}
 		}
 	}

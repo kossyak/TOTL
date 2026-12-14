@@ -30,21 +30,18 @@ const numbersUpdate = numbers(size)
 const showScreen = screen()
 squares()
 
-let isFinal = false
 let isStart = true
 
 const next = () => {
+	gridContainer.classList.add('win')
 	if (numUrl) {
 		return true
 	}
 	num++
 	if (num === levels.length) {
 		num = 1
-		isFinal = true
-		return true
 	}
 	localStorage.setItem('level', num)
-	gridContainer.classList.add('win')
 	dialogLevelNumber.textContent = num
 	if (num > 1) installBtn.hidden = false // ?
 	dialog.showModal()
@@ -92,22 +89,23 @@ if (numUrl) {
 }
 
 playBtn.onclick = () => {
+	gridContainer.classList.remove('win')
 	if (!localStorage.getItem('level')) {
 		levelNumber.textContent = num
 		numbersUpdate(num)
 		generate(num)
 		localStorage.setItem('level', num)
 	}
-	if (numUrl || isFinal || isStart) {
+	if (numUrl || isStart) {
 		numbersUpdate(num)
 		generate(num)
-		isFinal = false
 	}
 	showScreen('game')
 }
 
 menuBtn.onclick = () => {
-	isStart = false
+	isStart = !!numUrl
+	numUrl = null
 	clearLevel()
 	showScreen('menu')
 }
