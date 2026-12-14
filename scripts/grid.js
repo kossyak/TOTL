@@ -1,5 +1,5 @@
 class GridGame {
-	constructor(gridContainer, params = {}) {
+	constructor(gridContainer, params = {}, playClick) {
 		if (!gridContainer) {
 			throw new Error('GridGame: gridContainer is required');
 		}
@@ -18,7 +18,7 @@ class GridGame {
 			width: params.areaWidth ?? 5,
 			height: params.areaHeight ?? 5
 		};
-
+		this.playClick = playClick
 		this.shapes = [];
 		this.solution = null;
 		this.dragShape = null;
@@ -162,9 +162,6 @@ class GridGame {
 		this.lastGhostY = null;
 	}
 
-	/**
-	 * Полная очистка слушателей при размонтировании компонента в родителе
-	 */
 	destroy() {
 		this.resetDragState();
 		this.abortController.abort();
@@ -374,7 +371,7 @@ class GridGame {
 		this.setTranslatePosition(shape.el, this.startPxX, this.startPxY, 1.04);
 		this.createGhost(shape);
 		this.updateGhostPreview(this.startPxX, this.startPxY);
-		this.triggerHaptic(8);
+		// this.triggerHaptic(8);
 	}
 
 	getClampedGridCoords(shape, leftPx, topPx) {
@@ -455,7 +452,6 @@ class GridGame {
 			if (bestPos.x !== this.lastGhostX || bestPos.y !== this.lastGhostY) {
 				this.lastGhostX = bestPos.x;
 				this.lastGhostY = bestPos.y;
-				this.triggerHaptic(4);
 			}
 		} else {
 			this.ghostEl.style.opacity = '0';
@@ -464,18 +460,6 @@ class GridGame {
 		}
 	}
 
-	triggerHaptic(duration = 6) {
-		if (
-			typeof navigator !== 'undefined' &&
-			typeof navigator.vibrate === 'function' &&
-			(!navigator.userActivation || navigator.userActivation.hasBeenActive)
-		) {
-			try {
-				navigator.vibrate(duration)
-			} catch (_) {
-			}
-		}
-	}
 
 	initEvents() {
 		const { signal } = this.abortController;
@@ -558,7 +542,7 @@ class GridGame {
 			if (bestPos) {
 				shape.x = bestPos.x;
 				shape.y = bestPos.y;
-				this.triggerHaptic(10);
+				this.playClick()
 			} else {
 				shape.x = shape.oldX;
 				shape.y = shape.oldY;

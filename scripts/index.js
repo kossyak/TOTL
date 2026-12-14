@@ -30,7 +30,9 @@ let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
 const numbersUpdate = numbers(size)
 const showScreen = screen()
 const updateInstallLevel = install()
+const sound = new SoundHaptic()
 squares()
+
 
 let isStart = true
 
@@ -47,6 +49,7 @@ const next = () => {
 	dialogLevelNumber.textContent = num
 	updateInstallLevel(num)
 	dialog.showModal()
+	delay(800).then(() => sound.playWin())
 }
 
 const generate = (n) => {
@@ -70,7 +73,7 @@ nextBtn.onclick = () => {
 
 const params = { x: 5, y: 2, w: 15, h: 9, s: size, next, debug: true }
 
-const game = new GridGame(gridContainer.firstElementChild, params)
+const game = new GridGame(gridContainer.firstElementChild, params, () => sound.playClick())
 window.addEventListener('resize', () => {
 	const s = calculateSize()
 	game.setCellSize(s)
@@ -110,10 +113,9 @@ menuBtn.onclick = () => {
 	clearLevel()
 	showScreen('menu')
 }
-const sound = new SoundHaptic()
+
 
 soundBtn.classList.toggle('on', !sound.isMuted)
-
 soundBtn.onclick = () => {
 	const isMuted = sound.toggleMute()
 	soundBtn.classList.toggle('on', !isMuted)
