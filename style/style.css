@@ -26,27 +26,6 @@ html, body {
     -webkit-user-select: none;
 }
 
-/*@media screen and (orientation: portrait) {*/
-/*    body {*/
-/*        position: fixed;*/
-/*        inset: 0;*/
-/*    }*/
-/*    body:after {*/
-/*        padding: 1rem;*/
-/*        content: "Please rotate your device and unlock screen rotation.";*/
-/*        text-align: center;*/
-/*        line-height: 1rem;*/
-/*        color: white;*/
-/*        display: flex;*/
-/*        align-items: center;*/
-/*        justify-content: center;*/
-/*        position: absolute;*/
-/*        inset: 0;*/
-/*        background-color: black;*/
-/*        z-index: 11;*/
-/*    }*/
-/*}*/
-
 [hidden] {
     display: none;
 }

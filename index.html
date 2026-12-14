@@ -25,72 +25,87 @@
     <script src="./scripts/index.js" type="module" defer></script>
 </head>
 <body>
-    <section class="menu">
-        <div class="logo">
-            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 51 41" fill="#ffffff">
-                <polygon points="0 0 0 10 10 10 10 20 20 20 20 10 30 10 30 0 0 0"/>
-                <polygon points="41 31 41 21 31 21 31 41 51 41 51 31 41 31"/>
-                <polygon points="0 21 0 31 10 31 10 41 20 41 20 31 30 31 30 21 0 21"/>
-                <rect x="31" width="20" height="20"/>
-            </svg>
-        </div>
-        <div class="content">
-            <ul>
-                <li id="playBtn">
-                    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
-                        <polygon points="4.62 15.18 4.62 .18 14.62 7.68 24.62 15.18 14.62 22.68 4.62 30.18 4.62 15.18"/>
-                    </svg>
-                    <span>Level <span class="level-number">0</span></span>
-                </li>
-                <li id="soundBtn">
-                    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
-                        <polygon points="20 30 0 20 0 10 20 0 20 30"/>
-                        <rect x="25" y="10" width="5" height="10"/>
-                    </svg>
-                    <span>Sound</span>
-                    <span class="switch disabled"></span>
-                </li>
-                <li id="shareBtn">
-                    <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
-                        <polygon points="10 0 15 5 0 30 25 15 30 20 30 0 10 0"/>
-                    </svg>
-                    <span>Share</span>
-                </li>
-            </ul>
-        </div>
-        <a href="https://kosiak.studio" target="_blank" rel="noopener noreferrer">
-            <img class="studio" src="/assets/kosiak.studio.svg">
-        </a>
-    </section>
-    <section class="game">
-        <div id="sky"></div>
-        <div id="grid"><div></div></div>
-        <button id="menuBtn" class="icon">
-            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
-                <rect x="-10" y="10" width="30" height="10" transform="translate(-10 20) rotate(-90)"/>
-                <rect x="10" y="10" width="30" height="10" transform="translate(10 40) rotate(-90)"/>
-            </svg>
-        </button>
-        <button id="hintBtn" class="icon">
-            <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
-                <rect x="10" y="25" width="10" height="5"/>
-                <polygon points="0 0 0 10 20 10 20 15 10 15 10 20 30 20 30 0 0 0"/>
-            </svg>
-        </button>
-        <div class="level">
-            <div class="content">
-                <div id="number-display" class="number-container"></div>
+    <main>
+        <section class="menu">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 51 41" fill="#ffffff">
+                    <polygon points="0 0 0 10 10 10 10 20 20 20 20 10 30 10 30 0 0 0"/>
+                    <polygon points="41 31 41 21 31 21 31 41 51 41 51 31 41 31"/>
+                    <polygon points="0 21 0 31 10 31 10 41 20 41 20 31 30 31 30 21 0 21"/>
+                    <rect x="31" width="20" height="20"/>
+                </svg>
             </div>
+            <div class="content">
+                <ul>
+                    <li id="playBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                            <polygon points="4.62 15.18 4.62 .18 14.62 7.68 24.62 15.18 14.62 22.68 4.62 30.18 4.62 15.18"/>
+                        </svg>
+                        <span>Level <span class="level-number">0</span></span>
+                    </li>
+                    <li id="soundBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                            <polygon points="20 30 0 20 0 10 20 0 20 30"/>
+                            <rect x="25" y="10" width="5" height="10"/>
+                        </svg>
+                        <span>Sound</span>
+                        <span class="switch disabled"></span>
+                    </li>
+                    <li id="shareBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                            <polygon points="10 0 15 5 0 30 25 15 30 20 30 0 10 0"/>
+                        </svg>
+                        <span>Share</span>
+                    </li>
+                </ul>
+            </div>
+            <a href="https://kosiak.studio" target="_blank" rel="noopener noreferrer">
+                <img class="studio" src="/assets/kosiak.studio.svg">
+            </a>
+        </section>
+        <section class="game">
+            <div id="sky"></div>
+            <div id="grid"><div></div></div>
+            <button id="menuBtn" class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                    <rect x="-10" y="10" width="30" height="10" transform="translate(-10 20) rotate(-90)"/>
+                    <rect x="10" y="10" width="30" height="10" transform="translate(10 40) rotate(-90)"/>
+                </svg>
+            </button>
+            <button id="hintBtn" class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                    <rect x="10" y="25" width="10" height="5"/>
+                    <polygon points="0 0 0 10 20 10 20 15 10 15 10 20 30 20 30 0 0 0"/>
+                </svg>
+            </button>
+            <div class="level">
+                <div class="content">
+                    <div id="number-display" class="number-container"></div>
+                </div>
+            </div>
+            <div class="square-container">
+                <div class="square" id="square1"></div>
+                <div class="square" id="square2"></div>
+                <div class="square" id="square3"></div>
+            </div>
+        </section>
+    </main>
+    <dialog>
+        <div class="content">
+            <button id="nextBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                    <polygon points="4.62 15.18 4.62 .18 14.62 7.68 24.62 15.18 14.62 22.68 4.62 30.18 4.62 15.18"/>
+                </svg>
+                <span>Level <span class="dialog-level-number"></span></span>
+            </button>
+            <button id="installBtn" class="secondary" hidden>
+                <span>Install App</span>
+            </button>
         </div>
-        <div class="square-container">
-            <div class="square" id="square1"></div>
-            <div class="square" id="square2"></div>
-            <div class="square" id="square3"></div>
-        </div>
-    </section>
-    <section class="info">
+    </dialog>
+    <div id="info" popover="manual">
         Please rotate your device and unlock screen rotation.
-    </section>
+    </div>
     <svg  style="display: none;">
         <symbol id="digit-1" viewBox="0 0 50 50">
             <polygon points="30,40 30,0 0,0 0,10 20,10 20,40 0,40 0,50 50,50 50,40 "/>

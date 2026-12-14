@@ -1,4 +1,3 @@
-import './logoEffect.js'
 import { StarrySky } from './sky.js'
 import { GridGame } from './grid.js'
 import { generateLevel } from './generateLevel.js'
@@ -10,6 +9,7 @@ import { calculateSize } from './calculateSize.js'
 import { share } from './share.js'
 import { screen } from './screen.js'
 import './logoEffect.js'
+import './system.js'
 import { checkLevelUrl } from './checkLevelUrl.js'
 
 const menuBtn = document.getElementById('menuBtn')
@@ -17,8 +17,12 @@ const soundBtn = document.getElementById('soundBtn')
 const playBtn = document.getElementById('playBtn')
 const hintBtn = document.getElementById('hintBtn')
 const shareBtn = document.getElementById('shareBtn')
+const nextBtn = document.getElementById('nextBtn')
+const installBtn = document.getElementById('installBtn')
 const levelNumber = document.querySelector('.level-number')
+const dialogLevelNumber = document.querySelector('.dialog-level-number')
 const gridContainer = document.getElementById('grid')
+const dialog = document.querySelector('dialog')
 
 const size = calculateSize()
 let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
@@ -27,43 +31,43 @@ const showScreen = screen()
 squares()
 
 let isFinal = false
+let isStart = true
 
 const next = () => {
 	if (numUrl) {
 		return true
 	}
-	if (num === levels.length - 1) {
+	num++
+	if (num === levels.length) {
 		num = 1
-		levelNumber.textContent = num
-		localStorage.setItem('level', num)
 		isFinal = true
 		return true
 	}
-	delay(500).then(() => {
-		gridContainer.classList.add('win')
-		num++
-		levelNumber.textContent = num
-		numbersUpdate(num)
-		generate(num)
-		localStorage.setItem('level', num)
-	})
-}
-const reset = () => {
-	num = 0
-	levelNumber.textContent = num
-	numbersUpdate(num)
-	generate(num)
 	localStorage.setItem('level', num)
+	gridContainer.classList.add('win')
+	dialogLevelNumber.textContent = num
+	if (num > 1) installBtn.hidden = false // ?
+	dialog.showModal()
 }
 
 const generate = (n) => {
 	delay(300).then(() => {
-		gridContainer.classList.remove('win')
 		const nextMatrix = generateLevel(levels[n], params.w, params.h)
 		const nextSolution = levels[n]
 		game.loadLevel(nextMatrix, nextSolution)
 	})
 }
+
+nextBtn.onclick = () => {
+	gridContainer.classList.remove('win')
+	dialog.close()
+	delay(300).then(() => {
+		levelNumber.textContent = num
+		numbersUpdate(num)
+		generate(num)
+	})
+}
+
 
 const params = { x: 5, y: 2, w: 15, h: 9, s: size, next, debug: true }
 
@@ -79,15 +83,22 @@ let num = Number(localStorage.getItem('level') || 0)
 
 levelNumber.textContent = num
 
-numbersUpdate(numUrl || num)
-generate(numUrl || num)
-showScreen(numUrl ? 'game' : 'menu')
+if (numUrl) {
+	numbersUpdate(numUrl)
+	generate(numUrl)
+	showScreen('game')
+} else {
+	showScreen('menu')
+}
 
 playBtn.onclick = () => {
 	if (!localStorage.getItem('level')) {
-		reset()
+		levelNumber.textContent = num
+		numbersUpdate(num)
+		generate(num)
+		localStorage.setItem('level', num)
 	}
-	if (numUrl || isFinal) {
+	if (numUrl || isFinal || isStart) {
 		numbersUpdate(num)
 		generate(num)
 		isFinal = false
@@ -96,7 +107,7 @@ playBtn.onclick = () => {
 }
 
 menuBtn.onclick = () => {
-	// numUrl = null
+	isStart = false
 	clearLevel()
 	showScreen('menu')
 }
@@ -107,30 +118,3 @@ soundBtn.onclick = () => {
 
 shareBtn.onclick = () => share()
 hintBtn.onclick = () => share(num)
-
-function enterFullscreenOnFirstInteraction() {
-	const el = document.documentElement
-	if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-		if (el.requestFullscreen) {
-			el.requestFullscreen().catch(() => {})
-		} else if (el.webkitRequestFullscreen) {
-			el.webkitRequestFullscreen()
-		}
-	}
-	window.removeEventListener('click', enterFullscreenOnFirstInteraction)
-}
-
-window.addEventListener('click', enterFullscreenOnFirstInteraction, { once: true })
-
-const portraitQuery = window.matchMedia('(orientation: portrait)')
-
-function handleOrientationChange(e) {
-	if (e.matches) {
-		showScreen('info')
-	} else {
-		showScreen(numUrl ? 'game' : 'menu')
-	}
-}
-
-handleOrientationChange(portraitQuery)
-portraitQuery.addEventListener('change', handleOrientationChange)
