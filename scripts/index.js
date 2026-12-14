@@ -6,6 +6,7 @@ import { delay } from './delay.js'
 import { numbers } from './numbers.js'
 import { squares } from './squares.js'
 import { calculateSize } from './calculateSize.js'
+import { SoundHaptic } from './sound.js'
 import { share } from './share.js'
 import { screen } from './screen.js'
 import './logoEffect.js'
@@ -109,9 +110,13 @@ menuBtn.onclick = () => {
 	clearLevel()
 	showScreen('menu')
 }
+const sound = new SoundHaptic()
+
+soundBtn.classList.toggle('on', !sound.isMuted)
 
 soundBtn.onclick = () => {
-	soundBtn.classList.toggle('on')
+	const isMuted = sound.toggleMute()
+	soundBtn.classList.toggle('on', !isMuted)
 }
 
 shareBtn.onclick = () => share()

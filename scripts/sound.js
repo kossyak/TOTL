@@ -1,7 +1,17 @@
-class SoundHaptic {
+export class SoundHaptic {
 	constructor() {
-		this.ctx = null;
+		this.ctx = null
 		this.isMuted = localStorage.getItem('muted') === 'true'
+	}
+
+	toggleMute() {
+		this.isMuted = !this.isMuted
+		localStorage.setItem('muted', String(this.isMuted))
+
+		if (!this.isMuted) {
+			this.playClick()
+		}
+		return this.isMuted
 	}
 
 	initAudio() {
