@@ -17,7 +17,7 @@ export function install() {
 
 	if (isIOS) {
 		canInstall = true
-		installBtn.textContent = 'Install: Tap Share → Add to Home Screen'
+		installBtn.textContent = 'Share → Add to Home Screen'
 		installBtn.classList.add('lock')
 	}
 

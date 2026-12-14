@@ -1,7 +1,7 @@
 {
   "name": "TOTL: Minimalist Logic Game",
   "short_name": "TOTL",
-  "start_url": ".",
+  "start_url": "./",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#000000",
@@ -11,6 +11,12 @@
       "src": "./assets/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
+    },
+    {
+      "src": "./assets/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
