@@ -66,23 +66,29 @@ export class SoundHaptic {
 
 		const start = this.ctx.currentTime + 0.012
 		const osc = this.ctx.createOscillator()
+		const filter = this.ctx.createBiquadFilter()
 		const gain = this.ctx.createGain()
 
-		// Тёплая, естественная частота деревянной/каменной фишки (480 -> 210 Гц)
+		// Мягкая тёплая частота (420 -> 195 Гц)
 		osc.type = 'sine'
-		osc.frequency.setValueAtTime(480, start)
-		osc.frequency.exponentialRampToValueAtTime(210, start + 0.028)
+		osc.frequency.setValueAtTime(420, start)
+		osc.frequency.exponentialRampToValueAtTime(195, start + 0.032)
 
-		// Плавный старт за 2 мс (убирает "треск" динамика) и мягкое затухание за 30 мс
+		// Фильтр приглушает звук, делая его матовым и комфортным для ушей
+		filter.type = 'lowpass'
+		filter.frequency.setValueAtTime(800, start)
+
+		// Более плавный вход (3.5 мс) и пониженная громкость (0.038)
 		gain.gain.setValueAtTime(0.0001, start)
-		gain.gain.linearRampToValueAtTime(0.055, start + 0.002)
-		gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.030)
+		gain.gain.linearRampToValueAtTime(0.038, start + 0.0035)
+		gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.034)
 
-		osc.connect(gain)
+		osc.connect(filter)
+		filter.connect(gain)
 		gain.connect(this.ctx.destination)
 
 		osc.start(start)
-		osc.stop(start + 0.035)
+		osc.stop(start + 0.040)
 	}
 
 	playWin() {
