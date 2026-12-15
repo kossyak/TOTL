@@ -18,8 +18,8 @@ export default defineConfig({
 				theme_color: '#000000',
 				icons: [
 					{
-						src: 'assets/icon-192.png',
-						sizes: '192x192',
+						src: 'assets/apple-touch-icon.png',
+						sizes: '180x180',
 						type: 'image/png',
 						purpose: 'any'
 					},
