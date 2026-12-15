@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 155 33" fill="#ffffff">
+  <rect x="64" width="4" height="13"/>
+  <rect x="7.65" y="1.89" width="11" height="4" transform="translate(-.56 4.36) rotate(-18.43)"/>
+  <rect x="131" y="17" width="4" height="13"/>
+  <polygon points="19 13 0 13 0 0 4 0 4 9 19 9 19 13"/>
+  <rect x="98.66" y="1.89" width="11" height="4" transform="translate(4.11 33.13) rotate(-18.43)"/>
+  <polygon points="110 13 91 13 91 0 95 0 95 9 110 9 110 13"/>
+  <path d="M39,13h-17V0h17v13ZM26,9h9v-5h-9v5Z"/>
+  <path d="M155,30h-17v-13h17v13ZM142,26h9v-5h-9v5Z"/>
+  <polygon points="128 30 111 30 111 26 124 26 124 21 111 21 111 17 128 17 128 30"/>
+  <polygon points="88 13 84 13 84 4 75 4 75 13 71 13 71 0 88 0 88 13"/>
+  <polygon points="91 17 95 17 95 26 104 26 104 17 108 17 108 30 91 30 91 17"/>
+  <polygon points="88 17 81.5 17 77.5 17 71 17 71 21 77.5 21 77.5 30 81.5 30 81.5 21 88 21 88 17"/>
+  <polygon points="47.83 13 42 13 42 9 46.18 9 55.18 0 61 0 61 4 56.83 4 47.83 13"/>
+  <polygon points="49.18 33 42 33 42 29 47.63 29 60.83 17 68 17 68 21 62.38 21 49.18 33"/>
+</svg>
