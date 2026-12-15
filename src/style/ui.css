@@ -115,6 +115,19 @@ ul {
     top: 0;
 }
 
+#soundBtn svg {
+    display: none;
+}
+
+#soundBtn.on svg:first-child {
+    display: block;
+}
+#soundBtn:not(.on) svg:nth-child(2){
+    display: block;
+}
+
+
+
 .square-container {
     position: absolute;
     right: .5rem;
