@@ -43,12 +43,10 @@ export function install() {
 	installBtn.onclick = async () => {
 		if (!deferredPrompt) return
 		deferredPrompt.prompt()
-		const { outcome } = await deferredPrompt.userChoice
-		if (outcome === 'accepted') {
-			canInstall = false
-			updateVisibility()
-		}
+		await deferredPrompt.userChoice
+		canInstall = false
 		deferredPrompt = null
+		updateVisibility()
 	}
 
 	return (num) => {
