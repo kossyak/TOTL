@@ -60,7 +60,7 @@
     top: 0;
     cursor: grab;
     pointer-events: none;
-    transition: transform .1s ease-out;
+    transition: transform .1s cubic-bezier(0.4, 0, 0.2, 1);
 
     touch-action: none;
     user-select: none;
