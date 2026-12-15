@@ -12,8 +12,12 @@ export function install() {
 	let canInstall = false
 	let currentLevel = 1
 
-	const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
-		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream
+	const ua = navigator.userAgent
+	const isWindows = /Windows/i.test(ua)
+	const isIOS = !isWindows && (
+		/iPad|iPhone|iPod/.test(ua) ||
+		(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+	) && !window.MSStream
 
 	if (isIOS) {
 		canInstall = true
@@ -29,12 +33,15 @@ export function install() {
 		e.preventDefault()
 		deferredPrompt = e
 		canInstall = true
+
+		installBtn.textContent = 'Install App'
+		installBtn.classList.remove('lock')
+
 		updateVisibility()
 	})
 
 	installBtn.onclick = async () => {
 		if (!deferredPrompt) return
-
 		deferredPrompt.prompt()
 		const { outcome } = await deferredPrompt.userChoice
 		if (outcome === 'accepted') {

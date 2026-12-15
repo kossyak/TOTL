@@ -64,22 +64,25 @@ export class SoundHaptic {
 		this.initAudio()
 		if (!this.ctx) return
 
-		const start = this.ctx.currentTime + 0.015
+		const start = this.ctx.currentTime + 0.012
 		const osc = this.ctx.createOscillator()
 		const gain = this.ctx.createGain()
 
+		// Тёплая, естественная частота деревянной/каменной фишки (480 -> 210 Гц)
 		osc.type = 'sine'
-		osc.frequency.setValueAtTime(1600, start)
-		osc.frequency.exponentialRampToValueAtTime(1250, start + 0.0025)
+		osc.frequency.setValueAtTime(480, start)
+		osc.frequency.exponentialRampToValueAtTime(210, start + 0.028)
 
-		gain.gain.setValueAtTime(0.045, start)
-		gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.0028)
+		// Плавный старт за 2 мс (убирает "треск" динамика) и мягкое затухание за 30 мс
+		gain.gain.setValueAtTime(0.0001, start)
+		gain.gain.linearRampToValueAtTime(0.055, start + 0.002)
+		gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.030)
 
 		osc.connect(gain)
 		gain.connect(this.ctx.destination)
 
 		osc.start(start)
-		osc.stop(start + 0.004)
+		osc.stop(start + 0.035)
 	}
 
 	playWin() {
