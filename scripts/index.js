@@ -54,6 +54,7 @@ const next = () => {
 
 const generate = (n) => {
 	delay(300).then(() => {
+		sound.playSpawn()
 		gridContainer.classList.remove('win')
 		const nextMatrix = generateLevel(levels[n], params.w, params.h)
 		const nextSolution = levels[n]
@@ -73,7 +74,7 @@ nextBtn.onclick = () => {
 
 const params = { x: 5, y: 2, w: 15, h: 9, s: size, next, debug: true }
 
-const game = new GridGame(gridContainer.firstElementChild, params, () => sound.playClick())
+const game = new GridGame(gridContainer.firstElementChild, params, sound)
 window.addEventListener('resize', () => {
 	const s = calculateSize()
 	game.setCellSize(s)

@@ -1,5 +1,5 @@
 class GridGame {
-	constructor(gridContainer, params = {}, playClick) {
+	constructor(gridContainer, params = {}, sound) {
 		if (!gridContainer) {
 			throw new Error('GridGame: gridContainer is required');
 		}
@@ -18,7 +18,7 @@ class GridGame {
 			width: params.areaWidth ?? 5,
 			height: params.areaHeight ?? 5
 		};
-		this.playClick = playClick
+		this.sound = sound
 		this.shapes = [];
 		this.solution = null;
 		this.dragShape = null;
@@ -542,7 +542,7 @@ class GridGame {
 			if (bestPos) {
 				shape.x = bestPos.x;
 				shape.y = bestPos.y;
-				this.playClick()
+				this.sound.playClick()
 			} else {
 				shape.x = shape.oldX;
 				shape.y = shape.oldY;

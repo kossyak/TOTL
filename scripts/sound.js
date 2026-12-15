@@ -9,7 +9,7 @@ export class SoundHaptic {
 		this.isMuted = !this.isMuted
 		localStorage.setItem('muted', this.isMuted.toString())
 		if (!this.isMuted) {
-			this.playClick()
+			this.playSpawn()
 		}
 		return this.isMuted
 	}
@@ -32,6 +32,31 @@ export class SoundHaptic {
 		}
 	}
 
+	playSpawn() {
+		this.triggerHaptic(5)
+		if (this.isMuted) return
+
+		this.initAudio()
+		if (!this.ctx) return
+
+		const now = this.ctx.currentTime
+		const osc = this.ctx.createOscillator()
+		const gain = this.ctx.createGain()
+
+		osc.type = 'sine'
+		osc.frequency.setValueAtTime(783.99, now)
+
+		gain.gain.setValueAtTime(0.0001, now)
+		gain.gain.linearRampToValueAtTime(0.022, now + 0.006)
+		gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065)
+
+		osc.connect(gain)
+		gain.connect(this.ctx.destination)
+
+		osc.start(now)
+		osc.stop(now + 0.07)
+	}
+
 	playClick() {
 		this.triggerHaptic(5)
 		if (this.isMuted) return
@@ -39,7 +64,6 @@ export class SoundHaptic {
 		this.initAudio()
 		if (!this.ctx) return
 
-		// Маленькая пауза 15 мс (0.015 с) — создаёт ощущение мягкой посадки детали в паз
 		const start = this.ctx.currentTime + 0.015
 		const osc = this.ctx.createOscillator()
 		const gain = this.ctx.createGain()
