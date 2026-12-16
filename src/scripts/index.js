@@ -101,7 +101,6 @@ updateInstallLevel(num)
 
 if (numUrl) {
 	window.addEventListener('pointerdown', initAmbient)
-	window.addEventListener('keydown', initAmbient)
 	document.body.classList.add('hint-mode')
 	numbersUpdate(numUrl)
 	generate(numUrl)
