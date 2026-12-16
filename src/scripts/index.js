@@ -17,6 +17,7 @@ import { SpaceAmbientEngine } from './ambient.js'
 
 const menuBtn = document.getElementById('menuBtn')
 const soundBtn = document.getElementById('soundBtn')
+const musicBtn = document.getElementById('musicBtn')
 const playBtn = document.getElementById('playBtn')
 const hintBtn = document.getElementById('hintBtn')
 const hint = document.getElementById('hint')
@@ -28,7 +29,7 @@ const gridContainer = document.getElementById('grid')
 const dialog = document.querySelector('dialog')
 
 const ambient = new SpaceAmbientEngine()
-const sound = new SoundHaptic(ambient)
+const sound = new SoundHaptic()
 
 const initAmbient = async () => {
 	await ambient.start()
@@ -124,7 +125,7 @@ playBtn.onclick = () => {
 		generate(num)
 	}
 	showScreen('game')
-	if (!sound.isMuted) {
+	if (!ambient.isMuted) {
 		ambient.start()
 	}
 }
@@ -143,6 +144,12 @@ soundBtn.classList.toggle('on', !sound.isMuted)
 soundBtn.onclick = () => {
 	const isMuted = sound.toggleMute()
 	soundBtn.classList.toggle('on', !isMuted)
+}
+
+musicBtn.classList.toggle('on', !ambient.isMuted)
+musicBtn.onclick = () => {
+	const isMuted = ambient.toggleMute()
+	musicBtn.classList.toggle('on', !isMuted)
 }
 
 shareBtn.onclick = () => share()
