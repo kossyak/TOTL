@@ -39,7 +39,7 @@ let isStart = true
 const next = () => {
 	gridContainer.classList.add('win')
 	if (numUrl) {
-		return true
+		return
 	}
 	num++
 	if (num === levels.length) {
