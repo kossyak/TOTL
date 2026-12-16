@@ -18,6 +18,8 @@ const menuBtn = document.getElementById('menuBtn')
 const soundBtn = document.getElementById('soundBtn')
 const playBtn = document.getElementById('playBtn')
 const hintBtn = document.getElementById('hintBtn')
+const hint = document.getElementById('hint')
+const exclamationBtn = document.getElementById('exclamationBtn')
 const shareBtn = document.getElementById('shareBtn')
 const nextBtn = document.getElementById('nextBtn')
 const levelNumber = document.querySelector('.level-number')
@@ -87,6 +89,7 @@ levelNumber.textContent = num
 updateInstallLevel(num)
 
 if (numUrl) {
+	document.body.classList.add('hint-mode')
 	numbersUpdate(numUrl)
 	generate(numUrl)
 	showScreen('game')
@@ -109,6 +112,7 @@ playBtn.onclick = () => {
 }
 
 menuBtn.onclick = () => {
+	document.body.classList.remove('hint-mode')
 	isStart = !!numUrl
 	numUrl = null
 	clearLevel()
@@ -123,4 +127,23 @@ soundBtn.onclick = () => {
 }
 
 shareBtn.onclick = () => share()
-hintBtn.onclick = () => share(num)
+hintBtn.onclick = () => {
+	const url = window.location.origin + window.location.pathname + ('?level=' + num)
+	const hook = `Can you help me beat Level ${num}?`
+	hint.firstElementChild.textContent = `${hook} ${url}`
+	hint.style.setProperty('--width',hint.firstElementChild.offsetWidth + 'px')
+}
+hint.onclick = () => {
+	navigator.clipboard
+		.writeText(hint.firstElementChild.textContent)
+		.then(() => {
+			hint.firstElementChild.textContent = 'Copied'
+		})
+		.catch((err) => console.error('Failed to copy:', err))
+		.finally(async () => {
+			hint.classList.add('hint-close')
+			await delay(800)
+			hint.hidePopover()
+			hint.classList.remove('hint-close')
+		})
+}

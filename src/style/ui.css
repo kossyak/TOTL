@@ -110,10 +110,69 @@ ul {
     left: 0;
     top: 0;
 }
-#hintBtn {
+#hintBtn, #exclamationBtn {
     right: 0;
     top: 0;
 }
+
+#exclamationBtn {
+    display: none;
+}
+
+.hint-mode {
+    #hintBtn {
+        display: none;
+    }
+    #exclamationBtn {
+        display: block;
+    }
+}
+
+#hint, #hint-copy {
+    inset: auto;
+    right: .5rem;
+    top: .5rem;
+    height: 1.3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .4rem;
+    padding: 0 .5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    svg {
+        height: .4rem;
+    }
+    opacity: 0;
+    transition: opacity .5s cubic-bezier(0.4, 0, 0.2, 1), width .3s cubic-bezier(0.1, 0.9, 0.2, 1);
+    width: 2rem;
+}
+
+#hint:popover-open {
+    opacity: 1;
+    width: calc(var(--width) + 2rem);
+    > * {
+        opacity: 1;
+        transition: opacity .8s cubic-bezier(0.4, 0, 0.2, 1) .3s;
+    }
+}
+
+#hint-copy:popover-open{
+    opacity: 1;
+    width: calc(var(--width) + 1rem);
+    > * {
+        opacity: 1;
+        transition: opacity .8s cubic-bezier(0.4, 0, 0.2, 1) .3s;
+    }
+}
+
+#hint.hint-close {
+    svg {
+        display: none;
+    }
+    width: 2.5rem;
+}
+
 
 #soundBtn svg {
     display: none;
@@ -152,7 +211,7 @@ ul {
     }
 }
 
-.blink > * {
+.blink {
     animation: blink-fill 1.4s step-start infinite 3s;
 }
 
@@ -252,6 +311,12 @@ dialog[open] {
     dialog[open] {
         opacity: 0;
         .content {
+            opacity: 0;
+        }
+    }
+    #hint:popover-open {
+        opacity: 0;
+        > * {
             opacity: 0;
         }
     }

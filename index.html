@@ -75,10 +75,16 @@
                     <rect x="10" y="10" width="30" height="10" transform="translate(10 40) rotate(-90)"/>
                 </svg>
             </button>
-            <button id="hintBtn" class="icon">
+            <button id="hintBtn" class="icon" popovertarget="hint">
                 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
                     <rect x="10" y="25" width="10" height="5"/>
                     <polygon points="0 0 0 10 20 10 20 15 10 15 10 20 30 20 30 0 0 0"/>
+                </svg>
+            </button>
+            <button id="exclamationBtn" class="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+                    <rect x="10" y="25" width="10" height="5"/>
+                    <rect x="10" width="10" height="20"/>
                 </svg>
             </button>
             <div class="level">
@@ -101,9 +107,19 @@
                 </svg>
                 <span>Level <span class="dialog-level-number"></span></span>
             </button>
-            <button id="installBtn" class="secondary" hidden>Install App</button>
+            <button id="installBtn" class="secondary blink" hidden>Install App</button>
         </div>
     </dialog>
+    <div popover id="hint">
+        <p></p>
+        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 30 30">
+            <polygon points="5 20 5 5 20 5 20 0 0 0 0 20 5 20"/>
+            <path d="M30,30V10H10v20h20ZM15,15h10v10h-10v-10Z"/>
+        </svg>
+    </div>
+    <div popover="manual" id="hint-copy">
+        <p>Screenshot copied</p>
+    </div>
     <div id="info" popover="manual">
         Please rotate your device and unlock screen rotation.
     </div>

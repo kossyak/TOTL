@@ -1,6 +1,6 @@
-export async function share(l) {
-	const url = window.location.origin + window.location.pathname + (l ? ('?level=' + l) : '')
-	const hook = l ? `Can you help me beat Level ${l}?` : 'Minimalist logic game with 99 handcrafted levels. No ads, no downloads.'
+export async function share() {
+	const url = window.location.origin + window.location.pathname
+	const hook = 'Minimalist logic game with 99 handcrafted levels. No ads, no downloads.'
 	const fullMessage = `${hook} ${url}`
 	if (navigator.share) {
 		try {
