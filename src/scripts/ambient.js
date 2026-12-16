@@ -2,7 +2,6 @@ import { getAudioContext } from './getAudioContext.js'
 
 export class SpaceAmbientEngine {
 	constructor() {
-		this.isMuted = localStorage.getItem('musicMuted') === 'true'
 		this.ctx = null
 		this.masterGain = null
 		this.reverbNode = null
@@ -95,13 +94,8 @@ export class SpaceAmbientEngine {
 		const options = this.transitions[this.currentChordIndex] || [0]
 		return options[Math.floor(this._random() * options.length)]
 	}
-	toggleMute() {
-		this.isMuted = !this.isMuted
-		localStorage.setItem('musicMuted', this.isMuted.toString())
-		return this.isMuted
-	}
+
 	async start() {
-		if (this.isMuted) return
 		if (this.targetVolume <= 0.001) {
 			this.targetVolume = 0.35
 		}

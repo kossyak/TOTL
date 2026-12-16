@@ -45,6 +45,7 @@
     }
 }
 .logo {
+    margin-top: .5rem;
     svg {
         width: 2rem;
         filter: drop-shadow(0 0 var(--glow-blur) var(--glow-color));
@@ -67,7 +68,7 @@ ul {
     li {
         font-size: .7rem;
         position: relative;
-        margin: .1rem 0;
+        margin: .2rem 0;
         height: 1rem;
         width: max-content;
         display: flex;

@@ -1,14 +1,14 @@
 import { getAudioContext } from './getAudioContext.js'
 
 export class SoundHaptic {
-	constructor() {
+	constructor(ambient) {
 		this.isMuted = localStorage.getItem('muted') === 'true'
+		this.ambient = ambient
 	}
 
-	toggleMute() {
+	toggleMute(isInGameScreen = true) {
 		this.isMuted = !this.isMuted
 		localStorage.setItem('muted', this.isMuted.toString())
-
 		if (!this.isMuted) {
 			this.playSpawn()
 		}
