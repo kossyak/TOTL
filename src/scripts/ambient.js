@@ -6,7 +6,7 @@ export class SpaceAmbientEngine {
 		this.masterGain = null
 		this.reverbNode = null
 		this.targetVolume = 0.35
-		this.crackleMaxVolume = 0.095
+		this.crackleMaxVolume = 0.085
 		this.isPlaying = false
 		this.isPaused = false
 		this.timers = new Set()
@@ -14,25 +14,36 @@ export class SpaceAmbientEngine {
 		this._destination = null
 		this._stopTimer = null
 
-		// Пакетный крипто-буфер (65536 байт — лимит Web Crypto API)
 		this._pool = new Uint32Array(16384)
 		this._poolIndex = this._pool.length
 
-		// Космические нонаккорды и септаккорды (частоты в Гц)
+		// Плавные родственные аккорды с общими нотами (Ля-минор / До-мажор)
 		this.chords = [
-			[110.00, 164.81, 196.00, 246.94, 329.63], // Am9
-			[87.31,  130.81, 174.61, 220.00, 329.63], // Fmaj7
-			[98.00,  146.83, 196.00, 246.94, 293.66], // G6
-			[82.41,  123.47, 164.81, 196.00, 293.66]  // Em7
+			[110.00, 164.81, 196.00, 246.94, 329.63], // 0: Am9
+			[110.00, 164.81, 220.00, 246.94, 329.63], // 1: Asus2/9
+			[87.31,  130.81, 174.61, 220.00, 329.63], // 2: Fmaj7
+			[98.00,  130.81, 164.81, 246.94, 329.63], // 3: Cmaj7/G
+			[98.00,  146.83, 196.00, 246.94, 293.66], // 4: G6
+			[82.41,  123.47, 164.81, 196.00, 293.66]  // 5: Em7
 		]
-		this.sparkleNotes = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5]
+
+		// Граф плавных переходов: из каждого аккорда идем только в гармонически близкие
+		this.transitions = [
+			[1, 2, 3], // из Am9 -> в Asus2, Fmaj7 или Cmaj7
+			[0, 3, 5], // из Asus2 -> в Am9, Cmaj7 или Em7
+			[0, 3, 4], // из Fmaj7 -> в Am9, Cmaj7 или G6
+			[0, 1, 4], // из Cmaj7 -> в Am9, Asus2 или G6
+			[2, 3, 5], // из G6 -> в Fmaj7, Cmaj7 или Em7
+			[0, 1, 4]  // из Em7 -> в Am9, Asus2 или G6
+		]
+
+		this.sparkleNotes = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50]
 		this.currentChordIndex = 0
 
 		this._onVisibilityChange = this._handleVisibilityChange.bind(this)
 		this._onUserResume = this._handleUserResume.bind(this)
 	}
 
-	// Быстрый криптографически стойкий рандом [0, 1)
 	_random() {
 		if (this._poolIndex >= this._pool.length) {
 			if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
@@ -79,18 +90,21 @@ export class SpaceAmbientEngine {
 		this.activeNodes.clear()
 	}
 
+	_pickNextChordIndex() {
+		const options = this.transitions[this.currentChordIndex] || [0]
+		return options[Math.floor(this._random() * options.length)]
+	}
+
 	async start() {
 		if (this.targetVolume <= 0.001) {
 			this.targetVolume = 0.35
 		}
 
-		// Если эмбиент был поставлен на паузу — продолжаем с того же места
 		if (this.isPlaying && this.isPaused) {
 			await this.resume()
 			return
 		}
 
-		// Если уже играет и не на паузе — просто гарантируем нужную громкость
 		if (this.isPlaying) {
 			this.setVolume(this.targetVolume)
 			return
@@ -118,7 +132,6 @@ export class SpaceAmbientEngine {
 		this.isPaused = false
 		const now = this.ctx.currentTime
 
-		// Мастер-компрессор для плотной склейки всех слоев без перегруза
 		const compressor = this.ctx.createDynamicsCompressor()
 		compressor.threshold.value = -18
 		compressor.ratio.value = 4
@@ -131,10 +144,9 @@ export class SpaceAmbientEngine {
 			now + 3.5
 		)
 
-		// Процедурная стерео-реверберация
-		this.reverbNode = this._createReverb(4.0, 2.5)
+		this.reverbNode = this._createReverb(4.5, 2.4)
 		const reverbGain = this.ctx.createGain()
-		reverbGain.gain.value = 0.65
+		reverbGain.gain.value = 0.7
 
 		this.reverbNode.connect(reverbGain)
 		reverbGain.connect(compressor)
@@ -150,13 +162,22 @@ export class SpaceAmbientEngine {
 			window.addEventListener('keydown', this._onUserResume, { passive: true })
 		}
 
+		// 1. Непрерывный фоновый дрон-фундамент (склеивает все переходы)
+		this._startContinuousDrone(compressor)
+
+		// 2. Вязкие, перекрывающиеся аккорды
 		this._startPadLoop(compressor)
+
+		// 3. Космический воздух
 		this._startSpaceDust(compressor)
+
+		// 4. Редкие звездные переливы
 		this._scheduleSparkle()
+
+		// 5. Независимый радио-треск
 		this._scheduleNaturalCrackle()
 	}
 
-	// Мягкая пауза с сохранением позиции аккорда и текстуры
 	pause() {
 		if (!this.isPlaying || this.isPaused) return
 		this.isPaused = true
@@ -169,7 +190,6 @@ export class SpaceAmbientEngine {
 		}
 	}
 
-	// Продолжение воспроизведения с того же места
 	async resume() {
 		if (!this.isPlaying || !this.isPaused) return
 
@@ -184,14 +204,11 @@ export class SpaceAmbientEngine {
 			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.5)
 		}
 
-		// Возвращаемся на шаг назад, чтобы продолжить текущий аккорд без перескока
-		this.currentChordIndex = (this.currentChordIndex - 1 + this.chords.length) % this.chords.length
-		this._startPadLoop(this._destination)
+		this._startPadLoop(this._destination, true)
 		this._scheduleSparkle()
 		this._scheduleNaturalCrackle()
 	}
 
-	// Восстановление AudioContext на iOS/Android после звонков, будильников и сворачивания
 	_handleUserResume() {
 		if (!this.isPlaying || this.isPaused || !this.ctx) return
 		if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
@@ -213,7 +230,46 @@ export class SpaceAmbientEngine {
 		}
 	}
 
-	_startPadLoop(destination) {
+	// Непрерывный мягкий суб-дрон (55 Гц + 110 Гц), который никогда не обрывается
+	_startContinuousDrone(destination) {
+		const freqs = [55.00, 110.00]
+		const filter = this.ctx.createBiquadFilter()
+		filter.type = 'lowpass'
+		filter.frequency.value = 180
+
+		// Медленное LFO для «дыхания» дрона (1 цикл за ~18 секунд)
+		const lfo = this.ctx.createOscillator()
+		const lfoGain = this.ctx.createGain()
+		lfo.type = 'sine'
+		lfo.frequency.value = 0.055
+		lfoGain.gain.value = 70
+		lfo.connect(lfoGain)
+		lfoGain.connect(filter.frequency)
+
+		const droneGain = this.ctx.createGain()
+		droneGain.gain.value = 0.055
+
+		filter.connect(droneGain)
+		droneGain.connect(destination)
+		droneGain.connect(this.reverbNode)
+
+		this._trackNode(lfo)
+		lfo.start()
+
+		freqs.forEach((f, i) => {
+			const osc = this.ctx.createOscillator()
+			osc.type = 'sine'
+			osc.frequency.value = f
+			osc.detune.value = i === 0 ? -3 : 4
+			osc.connect(filter)
+			this._trackNode(osc)
+			osc.start()
+		})
+	}
+
+	_startPadLoop(destination, keepCurrentChord = false) {
+		let isFirstStep = keepCurrentChord
+
 		const playNextChord = () => {
 			if (!this.isPlaying || this.isPaused) return
 			if (typeof document !== 'undefined' && document.hidden) {
@@ -221,13 +277,19 @@ export class SpaceAmbientEngine {
 				return
 			}
 
-			const chord = this.chords[this.currentChordIndex]
-			this.currentChordIndex = (this.currentChordIndex + 1) % this.chords.length
+			if (!isFirstStep) {
+				this.currentChordIndex = this._pickNextChordIndex()
+			}
+			isFirstStep = false
 
-			const duration = 14
-			const fadeTime = 5
+			const chord = this.chords[this.currentChordIndex]
+			// Длинный аккорд (16–20 сек) с глубоким перекрытием (55%)
+			const duration = 16 + this._random() * 4
+			const fadeTime = duration * 0.45
+			const nextStartDelay = duration * 0.45
 			const now = this.ctx.currentTime
 			const voiceCount = chord.length
+			const filterPeak = 420 + this._random() * 160
 
 			for (let idx = 0; idx < voiceCount; idx++) {
 				const osc = this.ctx.createOscillator()
@@ -240,13 +302,13 @@ export class SpaceAmbientEngine {
 				osc.detune.value = (this._random() - 0.5) * 14
 
 				filter.type = 'lowpass'
-				filter.frequency.setValueAtTime(220, now)
-				filter.frequency.linearRampToValueAtTime(520, now + duration * 0.5)
-				filter.frequency.linearRampToValueAtTime(200, now + duration)
+				filter.frequency.setValueAtTime(190, now)
+				filter.frequency.linearRampToValueAtTime(filterPeak, now + duration * 0.5)
+				filter.frequency.linearRampToValueAtTime(180, now + duration)
 
 				panner.pan.value = voiceCount > 1 ? (idx / (voiceCount - 1)) * 1.4 - 0.7 : 0
 
-				const peakGain = (idx === 0 ? 0.22 : 0.1) / voiceCount
+				const peakGain = (idx === 0 ? 0.19 : 0.095) / voiceCount
 				voiceGain.gain.setValueAtTime(0.0001, now)
 				voiceGain.gain.exponentialRampToValueAtTime(peakGain, now + fadeTime)
 				voiceGain.gain.setValueAtTime(peakGain, now + duration - fadeTime)
@@ -263,7 +325,7 @@ export class SpaceAmbientEngine {
 				osc.stop(now + duration + 0.1)
 			}
 
-			this._setTimer(playNextChord, (duration - fadeTime) * 1000)
+			this._setTimer(playNextChord, nextStartDelay * 1000)
 		}
 
 		playNextChord()
@@ -314,10 +376,32 @@ export class SpaceAmbientEngine {
 		noise.start()
 	}
 
+	_triggerSparkleNote(startTime, freq, panValue, peakVolume, tailDuration) {
+		const osc = this.ctx.createOscillator()
+		const gain = this.ctx.createGain()
+		const panner = this.ctx.createStereoPanner()
+
+		osc.type = 'sine'
+		osc.frequency.value = freq
+		panner.pan.value = panValue
+
+		gain.gain.setValueAtTime(0.0001, startTime)
+		gain.gain.exponentialRampToValueAtTime(peakVolume, startTime + 0.4)
+		gain.gain.exponentialRampToValueAtTime(0.0001, startTime + tailDuration)
+
+		osc.connect(panner)
+		panner.connect(gain)
+		gain.connect(this.reverbNode)
+
+		this._trackNode(osc)
+		osc.start(startTime)
+		osc.stop(startTime + tailDuration + 0.1)
+	}
+
 	_scheduleSparkle() {
 		if (!this.isPlaying || this.isPaused) return
 
-		const delay = 5000 + this._random() * 8000
+		const delay = 6000 + this._random() * 9000
 		this._setTimer(() => {
 			if (!this.isPlaying || this.isPaused) return
 			if (typeof document !== 'undefined' && document.hidden) {
@@ -325,28 +409,27 @@ export class SpaceAmbientEngine {
 				return
 			}
 
-			const freq = this.sparkleNotes[Math.floor(this._random() * this.sparkleNotes.length)]
+			const idx = Math.floor(this._random() * this.sparkleNotes.length)
+			const freq = this.sparkleNotes[idx]
 			const now = this.ctx.currentTime
+			const pan = this._random() * 1.6 - 0.8
+			const tail = 3.5 + this._random() * 2.5
+			const peak = 0.02 + this._random() * 0.012
 
-			const osc = this.ctx.createOscillator()
-			const gain = this.ctx.createGain()
-			const panner = this.ctx.createStereoPanner()
+			this._triggerSparkleNote(now, freq, pan, peak, tail)
 
-			osc.type = 'sine'
-			osc.frequency.value = freq
-			panner.pan.value = this._random() * 1.6 - 0.8
-
-			gain.gain.setValueAtTime(0.0001, now)
-			gain.gain.exponentialRampToValueAtTime(0.03, now + 0.4)
-			gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.5)
-
-			osc.connect(panner)
-			panner.connect(gain)
-			gain.connect(this.reverbNode)
-
-			this._trackNode(osc)
-			osc.start(now)
-			osc.stop(now + 4.6)
+			if (this._random() < 0.25) {
+				const replyOffset = 0.5 + this._random() * 0.6
+				const replyIdx = (idx + 2) % this.sparkleNotes.length
+				const replyFreq = this.sparkleNotes[replyIdx]
+				this._triggerSparkleNote(
+					now + replyOffset,
+					replyFreq,
+					-pan * 0.8,
+					peak * 0.6,
+					tail * 1.1
+				)
+			}
 
 			this._scheduleSparkle()
 		}, delay)
@@ -355,8 +438,7 @@ export class SpaceAmbientEngine {
 	_scheduleNaturalCrackle() {
 		if (!this.isPlaying || this.isPaused || !this._destination) return
 
-		// Нелинейная пауза тишины: от 1.2 до 16.2 секунд
-		const silenceDelay = 1200 + Math.pow(this._random(), 1.6) * 15000
+		const silenceDelay = 1500 + Math.pow(this._random(), 1.6) * 14000
 
 		this._setTimer(() => {
 			if (!this.isPlaying || this.isPaused || !this._destination) return
@@ -365,8 +447,7 @@ export class SpaceAmbientEngine {
 				return
 			}
 
-			// Нелинейная длительность: от короткого чирка (0.35с) до затяжных помех (5.0с)
-			const durationSec = 0.35 + Math.pow(this._random(), 1.8) * 4.65
+			const durationSec = 0.4 + Math.pow(this._random(), 1.8) * 4.4
 			this._playUniqueCrackleEvent(durationSec)
 
 			this._setTimer(() => this._scheduleNaturalCrackle(), durationSec * 1000)
@@ -378,7 +459,7 @@ export class SpaceAmbientEngine {
 		const sampleCount = Math.floor(sampleRate * durationSec)
 		const buffer = this.ctx.createBuffer(2, sampleCount, sampleRate)
 
-		const density = 0.0008 + this._random() * 0.0028
+		const density = 0.0008 + this._random() * 0.0026
 		const grainDecay = 0.86 + this._random() * 0.09
 
 		for (let ch = 0; ch < 2; ch++) {
@@ -458,7 +539,6 @@ export class SpaceAmbientEngine {
 		return convolver
 	}
 
-	// Регулировка общей громкости (0..1)
 	setVolume(value) {
 		const clamped = Math.max(0.0001, Math.min(1, value))
 		this.targetVolume = clamped
@@ -467,10 +547,9 @@ export class SpaceAmbientEngine {
 		this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.2)
 	}
 
-	// Регулировка интенсивности случайного радио-треска (0..1, по умолчанию ~0.5)
 	setCrackleLevel(level) {
 		const clamped = Math.max(0, Math.min(1, level))
-		this.crackleMaxVolume = clamped * 0.19
+		this.crackleMaxVolume = clamped * 0.17
 	}
 
 	stop() {
