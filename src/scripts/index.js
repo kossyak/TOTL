@@ -13,13 +13,13 @@ import './logoEffect.js'
 import './system.js'
 import { checkLevelUrl } from './checkLevelUrl.js'
 import { install } from './install.js'
+import { SpaceAmbientEngine } from './ambient.js'
 
 const menuBtn = document.getElementById('menuBtn')
 const soundBtn = document.getElementById('soundBtn')
 const playBtn = document.getElementById('playBtn')
 const hintBtn = document.getElementById('hintBtn')
 const hint = document.getElementById('hint')
-const exclamationBtn = document.getElementById('exclamationBtn')
 const shareBtn = document.getElementById('shareBtn')
 const nextBtn = document.getElementById('nextBtn')
 const levelNumber = document.querySelector('.level-number')
@@ -27,12 +27,23 @@ const dialogLevelNumber = document.querySelector('.dialog-level-number')
 const gridContainer = document.getElementById('grid')
 const dialog = document.querySelector('dialog')
 
+const ambient = new SpaceAmbientEngine()
+const sound = new SoundHaptic(ambient)
+
+const initAmbient = async () => {
+	await ambient.start()
+	if (ambient.isPlaying) {
+		window.removeEventListener('pointerdown', initAmbient)
+		window.removeEventListener('keydown', initAmbient)
+	}
+}
+
 const size = calculateSize()
 let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
 const numbersUpdate = numbers(size)
 const showScreen = screen()
 const updateInstallLevel = install()
-const sound = new SoundHaptic()
+
 squares()
 
 
@@ -89,10 +100,15 @@ levelNumber.textContent = num
 updateInstallLevel(num)
 
 if (numUrl) {
+	window.addEventListener('pointerdown', initAmbient)
+	window.addEventListener('keydown', initAmbient)
 	document.body.classList.add('hint-mode')
 	numbersUpdate(numUrl)
 	generate(numUrl)
 	showScreen('game')
+	if (!sound.isMuted) {
+		ambient.start()
+	}
 } else {
 	showScreen('menu')
 }
@@ -109,9 +125,13 @@ playBtn.onclick = () => {
 		generate(num)
 	}
 	showScreen('game')
+	if (!sound.isMuted) {
+		ambient.start()
+	}
 }
 
 menuBtn.onclick = () => {
+	ambient.pause()
 	document.body.classList.remove('hint-mode')
 	isStart = !!numUrl
 	numUrl = null

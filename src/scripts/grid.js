@@ -7,7 +7,6 @@ class GridGame {
 			throw new Error('GridGame: gridContainer is required')
 		}
 		this.hintCopy = document.getElementById('hint-copy')
-		this.hintCopy.style.setProperty('--width',this.hintCopy.firstElementChild.offsetWidth + 'px')
 		this.grid = gridContainer
 		this.size = Math.floor(params.s ?? 40)
 		this.gridWidth = params.w ?? 15
@@ -493,6 +492,7 @@ class GridGame {
 					navigator.clipboard
 						.write([new ClipboardItem({ 'image/png': blobPromise })])
 						.then(async () => {
+							this.hintCopy.style.setProperty('--width',this.hintCopy.firstElementChild.offsetWidth + 'px')
 							await delay(300)
 							this.hintCopy.showPopover()
 							await delay(1000)

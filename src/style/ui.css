@@ -272,6 +272,7 @@ dialog {
         align-items: center;
         justify-content: center;
         gap: .3rem;
+        transition: opacity .2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     button {
         font-size: 1.5rem;

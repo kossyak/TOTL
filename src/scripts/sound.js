@@ -1,47 +1,33 @@
+import { getAudioContext } from './getAudioContext.js'
+
 export class SoundHaptic {
-	constructor() {
-		this.ctx = null
-		this.noiseBuffer = null
+	constructor(ambient) {
 		this.isMuted = localStorage.getItem('muted') === 'true'
+		this.ambient = ambient
 	}
 
 	toggleMute() {
 		this.isMuted = !this.isMuted
 		localStorage.setItem('muted', this.isMuted.toString())
-		if (!this.isMuted) {
+
+		if (this.isMuted) {
+			this.ambient.pause()
+		} else {
 			this.playSpawn()
 		}
 		return this.isMuted
-	}
-
-	initAudio() {
-		if (!this.ctx) {
-			const AudioCtx = window.AudioContext || window.webkitAudioContext
-			if (AudioCtx) {
-				this.ctx = new AudioCtx()
-				const bufferSize = this.ctx.sampleRate * 0.1
-				this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)
-				const data = this.noiseBuffer.getChannelData(0)
-				for (let i = 0; i < bufferSize; i++) {
-					data[i] = Math.random() * 2 - 1
-				}
-			}
-		}
-		if (this.ctx && this.ctx.state === 'suspended') {
-			this.ctx.resume().catch(() => {})
-		}
 	}
 
 	playSpawn() {
 		this.triggerHaptic(5)
 		if (this.isMuted) return
 
-		this.initAudio()
-		if (!this.ctx) return
+		const ctx = getAudioContext()
+		if (!ctx) return
 
-		const now = this.ctx.currentTime
-		const osc = this.ctx.createOscillator()
-		const gain = this.ctx.createGain()
+		const now = ctx.currentTime
+		const osc = ctx.createOscillator()
+		const gain = ctx.createGain()
 
 		osc.type = 'sine'
 		osc.frequency.setValueAtTime(783.99, now)
@@ -51,7 +37,7 @@ export class SoundHaptic {
 		gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065)
 
 		osc.connect(gain)
-		gain.connect(this.ctx.destination)
+		gain.connect(ctx.destination)
 
 		osc.start(now)
 		osc.stop(now + 0.07)
@@ -61,12 +47,12 @@ export class SoundHaptic {
 		this.triggerHaptic(5)
 		if (this.isMuted) return
 
-		this.initAudio()
-		if (!this.ctx) return
+		const ctx = getAudioContext()
+		if (!ctx) return
 
-		const start = this.ctx.currentTime + 0.012
-		const osc = this.ctx.createOscillator()
-		const gain = this.ctx.createGain()
+		const start = ctx.currentTime + 0.012
+		const osc = ctx.createOscillator()
+		const gain = ctx.createGain()
 
 		osc.type = 'sine'
 		osc.frequency.setValueAtTime(480, start)
@@ -77,7 +63,7 @@ export class SoundHaptic {
 		gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.030)
 
 		osc.connect(gain)
-		gain.connect(this.ctx.destination)
+		gain.connect(ctx.destination)
 
 		osc.start(start)
 		osc.stop(start + 0.035)
@@ -87,21 +73,21 @@ export class SoundHaptic {
 		this.triggerHaptic([8, 25, 14])
 		if (this.isMuted) return
 
-		this.initAudio()
-		if (!this.ctx) return
+		const ctx = getAudioContext()
+		if (!ctx) return
 
 		const notes = [1318.51, 1975.53]
 
 		notes.forEach((freq, i) => {
-			const now = this.ctx.currentTime + i * 0.065
+			const now = ctx.currentTime + i * 0.065
 
-			const carrier = this.ctx.createOscillator()
-			const carrierGain = this.ctx.createGain()
+			const carrier = ctx.createOscillator()
+			const carrierGain = ctx.createGain()
 			carrier.type = 'sine'
 			carrier.frequency.setValueAtTime(freq, now)
 
-			const modulator = this.ctx.createOscillator()
-			const modGain = this.ctx.createGain()
+			const modulator = ctx.createOscillator()
+			const modGain = ctx.createGain()
 			modulator.type = 'sine'
 			modulator.frequency.setValueAtTime(freq * 2.756, now)
 
@@ -116,10 +102,10 @@ export class SoundHaptic {
 			carrierGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25)
 
 			carrier.connect(carrierGain)
-			carrierGain.connect(this.ctx.destination)
+			carrierGain.connect(ctx.destination)
 
-			const shimmer = this.ctx.createOscillator()
-			const shimmerGain = this.ctx.createGain()
+			const shimmer = ctx.createOscillator()
+			const shimmerGain = ctx.createGain()
 			shimmer.type = 'sine'
 			shimmer.frequency.setValueAtTime(freq * 2.756, now)
 
@@ -128,7 +114,7 @@ export class SoundHaptic {
 			shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14)
 
 			shimmer.connect(shimmerGain)
-			shimmerGain.connect(this.ctx.destination)
+			shimmerGain.connect(ctx.destination)
 
 			modulator.start(now)
 			carrier.start(now)
