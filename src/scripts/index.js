@@ -30,14 +30,6 @@ const dialog = document.querySelector('dialog')
 const ambient = new SpaceAmbientEngine()
 const sound = new SoundHaptic(ambient)
 
-const initAmbient = async () => {
-	await ambient.start()
-	if (ambient.isPlaying) {
-		window.removeEventListener('pointerdown', initAmbient)
-		window.removeEventListener('keydown', initAmbient)
-	}
-}
-
 const size = calculateSize()
 let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
 const numbersUpdate = numbers(size)
@@ -100,7 +92,6 @@ levelNumber.textContent = num
 updateInstallLevel(num)
 
 if (numUrl) {
-	window.addEventListener('pointerdown', initAmbient)
 	document.body.classList.add('hint-mode')
 	numbersUpdate(numUrl)
 	generate(numUrl)
