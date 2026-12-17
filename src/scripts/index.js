@@ -88,9 +88,6 @@ window.addEventListener('resize', () => {
 	const s = calculateSize()
 	game.setCellSize(s)
 })
-if (!sound.isMuted) {
-	ambient.start()
-}
 window.addEventListener('pointerup', () => {
 	if (!sound.isMuted) {
 		ambient.start()
