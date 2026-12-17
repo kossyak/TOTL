@@ -54,7 +54,10 @@ const next = () => {
 	dialogLevelNumber.textContent = num
 	updateInstallLevel(num)
 	dialog.showModal()
-	delay(800).then(() => sound.playWin())
+	delay(800).then(() => {
+		sound.playWin()
+		ambient.start()
+	})
 }
 
 const generate = (n) => {
@@ -69,6 +72,7 @@ const generate = (n) => {
 
 nextBtn.onclick = () => {
 	dialog.close()
+	ambient.pause()
 	delay(300).then(() => {
 		levelNumber.textContent = num
 		numbersUpdate(num)
@@ -84,6 +88,14 @@ window.addEventListener('resize', () => {
 	const s = calculateSize()
 	game.setCellSize(s)
 })
+if (!sound.isMuted) {
+	ambient.start()
+}
+window.addEventListener('pointerup', () => {
+	if (!sound.isMuted) {
+		ambient.start()
+	}
+}, { once: true })
 
 new StarrySky('#sky', 1)
 
@@ -96,9 +108,6 @@ if (numUrl) {
 	numbersUpdate(numUrl)
 	generate(numUrl)
 	showScreen('game')
-	if (!sound.isMuted) {
-		ambient.start()
-	}
 } else {
 	showScreen('menu')
 }
@@ -115,13 +124,13 @@ playBtn.onclick = () => {
 		generate(num)
 	}
 	showScreen('game')
-	if (!sound.isMuted) {
-		ambient.start()
-	}
+	ambient.pause()
 }
 
 menuBtn.onclick = () => {
-	ambient.pause()
+	if (!sound.isMuted) {
+		ambient.start()
+	}
 	document.body.classList.remove('hint-mode')
 	isStart = !!numUrl
 	numUrl = null

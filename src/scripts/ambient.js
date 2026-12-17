@@ -17,7 +17,6 @@ export class SpaceAmbientEngine {
 		this._pool = new Uint32Array(16384)
 		this._poolIndex = this._pool.length
 
-		// Плавные родственные аккорды с общими нотами (Ля-минор / До-мажор)
 		this.chords = [
 			[110.00, 164.81, 196.00, 246.94, 329.63], // 0: Am9
 			[110.00, 164.81, 220.00, 246.94, 329.63], // 1: Asus2/9
@@ -27,14 +26,13 @@ export class SpaceAmbientEngine {
 			[82.41,  123.47, 164.81, 196.00, 293.66]  // 5: Em7
 		]
 
-		// Граф плавных переходов: из каждого аккорда идем только в гармонически близкие
 		this.transitions = [
-			[1, 2, 3], // из Am9 -> в Asus2, Fmaj7 или Cmaj7
-			[0, 3, 5], // из Asus2 -> в Am9, Cmaj7 или Em7
-			[0, 3, 4], // из Fmaj7 -> в Am9, Cmaj7 или G6
-			[0, 1, 4], // из Cmaj7 -> в Am9, Asus2 или G6
-			[2, 3, 5], // из G6 -> в Fmaj7, Cmaj7 или Em7
-			[0, 1, 4]  // из Em7 -> в Am9, Asus2 или G6
+			[1, 2, 3], // Am9 -> в Asus2, Fmaj7 | Cmaj7
+			[0, 3, 5], // Asus2 -> в Am9, Cmaj7 | Em7
+			[0, 3, 4], // Fmaj7 -> в Am9, Cmaj7 | G6
+			[0, 1, 4], // Cmaj7 -> в Am9, Asus2 | G6
+			[2, 3, 5], // G6 -> в Fmaj7, Cmaj7 | Em7
+			[0, 1, 4]  // Em7 -> в Am9, Asus2 | G6
 		]
 
 		this.sparkleNotes = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50]
@@ -124,7 +122,7 @@ export class SpaceAmbientEngine {
 		}
 
 		if (this.ctx.state !== 'running') {
-			console.warn('SpaceAmbientEngine: AudioContext заблокирован браузером до первого клика.')
+			console.warn('SpaceAmbientEngine: AudioContext locked.')
 			return
 		}
 
@@ -157,24 +155,13 @@ export class SpaceAmbientEngine {
 			document.addEventListener('visibilitychange', this._onVisibilityChange)
 		}
 		if (typeof window !== 'undefined') {
-			window.addEventListener('pointerdown', this._onUserResume, { passive: true })
-			window.addEventListener('touchstart', this._onUserResume, { passive: true })
-			window.addEventListener('keydown', this._onUserResume, { passive: true })
+			window.addEventListener('pointerup', this._onUserResume, { passive: true })
 		}
 
-		// 1. Непрерывный фоновый дрон-фундамент (склеивает все переходы)
 		this._startContinuousDrone(compressor)
-
-		// 2. Вязкие, перекрывающиеся аккорды
 		this._startPadLoop(compressor)
-
-		// 3. Космический воздух
 		this._startSpaceDust(compressor)
-
-		// 4. Редкие звездные переливы
 		this._scheduleSparkle()
-
-		// 5. Независимый радио-треск
 		this._scheduleNaturalCrackle()
 	}
 
@@ -230,14 +217,12 @@ export class SpaceAmbientEngine {
 		}
 	}
 
-	// Непрерывный мягкий суб-дрон (55 Гц + 110 Гц), который никогда не обрывается
 	_startContinuousDrone(destination) {
 		const freqs = [55.00, 110.00]
 		const filter = this.ctx.createBiquadFilter()
 		filter.type = 'lowpass'
 		filter.frequency.value = 180
 
-		// Медленное LFO для «дыхания» дрона (1 цикл за ~18 секунд)
 		const lfo = this.ctx.createOscillator()
 		const lfoGain = this.ctx.createGain()
 		lfo.type = 'sine'
@@ -283,7 +268,6 @@ export class SpaceAmbientEngine {
 			isFirstStep = false
 
 			const chord = this.chords[this.currentChordIndex]
-			// Длинный аккорд (16–20 сек) с глубоким перекрытием (55%)
 			const duration = 16 + this._random() * 4
 			const fadeTime = duration * 0.45
 			const nextStartDelay = duration * 0.45
@@ -562,9 +546,7 @@ export class SpaceAmbientEngine {
 			document.removeEventListener('visibilitychange', this._onVisibilityChange)
 		}
 		if (typeof window !== 'undefined') {
-			window.removeEventListener('pointerdown', this._onUserResume)
-			window.removeEventListener('touchstart', this._onUserResume)
-			window.removeEventListener('keydown', this._onUserResume)
+			window.removeEventListener('pointerup', this._onUserResume)
 		}
 
 		if (this.masterGain && this.ctx) {

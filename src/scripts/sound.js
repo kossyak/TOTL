@@ -6,10 +6,14 @@ export class SoundHaptic {
 		this.ambient = ambient
 	}
 
-	toggleMute(isInGameScreen = true) {
+	toggleMute() {
 		this.isMuted = !this.isMuted
 		localStorage.setItem('muted', this.isMuted.toString())
-		if (!this.isMuted) {
+
+		if (this.isMuted) {
+			this.ambient.pause()
+		} else {
+			this.ambient.start()
 			this.playSpawn()
 		}
 		return this.isMuted

@@ -19,6 +19,9 @@
     justify-content: center;
     background-color: black;
     z-index: 11;
+    p {
+        will-change: transform;
+    }
 }
 #info:popover-open {
     display: flex;
@@ -42,6 +45,7 @@
     padding: 1rem 0;
     .content {
         flex: 1;
+        will-change: transform;
     }
 }
 .logo {

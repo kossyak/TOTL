@@ -1,4 +1,11 @@
+import { Floating } from './Floating.js'
+
 const info = document.getElementById('info')
+const floating = new Floating(info.firstElementChild, {
+	intensity: 10,
+	scaleIntensity: 0.003,
+	speed: 0.00025
+})
 
 function enterFullscreenOnFirstInteraction() {
 	const el = document.documentElement
@@ -9,7 +16,6 @@ function enterFullscreenOnFirstInteraction() {
 			el.webkitRequestFullscreen()
 		}
 	}
-	window.removeEventListener('click', enterFullscreenOnFirstInteraction)
 }
 
 window.addEventListener('click', enterFullscreenOnFirstInteraction, { once: true })
@@ -19,8 +25,10 @@ const portraitQuery = window.matchMedia('(orientation: portrait)')
 function handleOrientationChange(e) {
 	if (e.matches) {
 		info.showPopover()
+		floating.start()
 	} else {
 		info.hidePopover()
+		floating.stop()
 	}
 }
 
