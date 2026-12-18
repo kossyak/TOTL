@@ -5,7 +5,7 @@ export class SpaceAmbientEngine {
 		this.ctx = null
 		this.masterGain = null
 		this.reverbNode = null
-		this.targetVolume = 0.45
+		this.targetVolume = 0.40
 		this.isPlaying = false
 		this.isPaused = false
 		this.timers = new Set()
@@ -15,21 +15,29 @@ export class SpaceAmbientEngine {
 		this._pool = new Uint32Array(16384)
 		this._poolIndex = this._pool.length
 
-		this.chords = [
-			[36.71, 55.00, 110.00, 164.81, 246.94], // 0: D2 / A2 / E3 / B3
-			[32.70, 65.41, 98.00, 146.83, 196.00],  // 1: C1 / C2 / G2 / D3 / G3
-			[41.20, 61.74, 123.47, 164.81, 220.00], // 2: E1 / B1 / B2 / E3 / A3
-			[36.71, 73.42, 110.00, 146.83, 220.00]  // 3: D1 / D2 / A2 / D3 / A3
+		this.lydianPool = [
+			130.81, // C3
+			146.83, // D3
+			164.81, // E3
+			185.00, // F#3
+			196.00, // G3
+			220.00, // A3
+			246.94, // B3
+			261.63, // C4
+			293.66, // D4
+			329.63, // E4
+			369.99  // F#4
 		]
-
-		this.transitions = [
-			[1, 2, 3],
-			[0, 2, 3],
-			[0, 1, 3],
-			[0, 1, 2]
+		this.heroicProgression = [
+			{ sub: 65.41, fifth: 98.00,  color: 164.81, shimmer: 246.94 }, // C
+			{ sub: 65.41, fifth: 110.00, color: 185.00, shimmer: 293.66 }, // D/C
+			{ sub: 55.00, fifth: 82.41,  color: 130.81, shimmer: 246.94 }, // Am9
+			{ sub: 41.20, fifth: 61.74,  color: 146.83, shimmer: 196.00 }, // Em7
+			{ sub: 43.65, fifth: 65.41,  color: 164.81, shimmer: 220.00 }, // Fmaj7
+			{ sub: 49.00, fifth: 73.42,  color: 164.81, shimmer: 246.94 }  // G6
 		]
-
 		this.currentChordIndex = 0
+
 		this._onVisibilityChange = this._handleVisibilityChange.bind(this)
 		this._onUserResume = this._handleUserResume.bind(this)
 	}
@@ -80,14 +88,9 @@ export class SpaceAmbientEngine {
 		this.activeNodes.clear()
 	}
 
-	_pickNextChordIndex() {
-		const options = this.transitions[this.currentChordIndex] || [0]
-		return options[Math.floor(this._random() * options.length)]
-	}
-
 	async start() {
 		if (this.targetVolume <= 0.001) {
-			this.targetVolume = 0.45
+			this.targetVolume = 0.40
 		}
 		if (this.isPlaying && this.isPaused) {
 			await this.resume()
@@ -119,21 +122,21 @@ export class SpaceAmbientEngine {
 		const now = this.ctx.currentTime
 
 		const compressor = this.ctx.createDynamicsCompressor()
-		compressor.threshold.value = -20
-		compressor.knee.value = 12
-		compressor.ratio.value = 3
+		compressor.threshold.value = -19
+		compressor.knee.value = 10
+		compressor.ratio.value = 3.5
 		this._destination = compressor
 
 		this.masterGain = this.ctx.createGain()
 		this.masterGain.gain.setValueAtTime(0.0001, now)
 		this.masterGain.gain.exponentialRampToValueAtTime(
 			Math.max(0.0001, this.targetVolume),
-			now + 5.0
+			now + 2.5
 		)
 
-		this.reverbNode = this._createDarkReverb(7.5, 3.2)
+		this.reverbNode = this._createEpicReverb(6.0, 2.4)
 		const reverbGain = this.ctx.createGain()
-		reverbGain.gain.value = 0.85
+		reverbGain.gain.value = 0.82
 		this.reverbNode.connect(reverbGain)
 		reverbGain.connect(compressor)
 
@@ -147,9 +150,9 @@ export class SpaceAmbientEngine {
 			window.addEventListener('pointerup', this._onUserResume, { passive: true })
 		}
 
-		this._startDeepSubDrone(compressor)
-		this._startWarmPadLoop(compressor)
-		this._startSolarWind(compressor)
+		this._startHeroicHarmonicFoundation(compressor)
+		this._startKineticPulse(compressor)
+		this._scheduleWonderMotif()
 	}
 
 	pause() {
@@ -159,7 +162,7 @@ export class SpaceAmbientEngine {
 		if (this.masterGain && this.ctx) {
 			const now = this.ctx.currentTime
 			this.masterGain.gain.cancelScheduledValues(now)
-			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.4)
+			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.35)
 		}
 	}
 
@@ -172,9 +175,11 @@ export class SpaceAmbientEngine {
 		if (this.masterGain && this.ctx) {
 			const now = this.ctx.currentTime
 			this.masterGain.gain.cancelScheduledValues(now)
-			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.8)
+			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.7)
 		}
-		this._startWarmPadLoop(this._destination, true)
+		this._startHeroicHarmonicFoundation(this._destination)
+		this._startKineticPulse(this._destination)
+		this._scheduleWonderMotif()
 	}
 
 	_handleUserResume() {
@@ -188,150 +193,211 @@ export class SpaceAmbientEngine {
 		if (!this.ctx || !this.masterGain) return
 		const now = this.ctx.currentTime
 		if (document.hidden) {
-			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.4)
+			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.35)
 		} else if (this.isPlaying && !this.isPaused) {
 			if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
 				this.ctx.resume().catch(() => {})
 			}
-			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.8)
+			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.7)
 		}
 	}
 
-	_startDeepSubDrone(destination) {
-		const freqs = [36.71, 55.00, 73.42]
-		const filter = this.ctx.createBiquadFilter()
-		filter.type = 'lowpass'
-		filter.frequency.value = 110
-
-		const lfo = this.ctx.createOscillator()
-		const lfoGain = this.ctx.createGain()
-		lfo.type = 'sine'
-		lfo.frequency.value = 0.035
-		lfoGain.gain.value = 35
-		lfo.connect(lfoGain)
-		lfoGain.connect(filter.frequency)
-
-		const droneGain = this.ctx.createGain()
-		droneGain.gain.value = 0.14
-		filter.connect(droneGain)
-		droneGain.connect(destination)
-		droneGain.connect(this.reverbNode)
-
-		this._trackNode(lfo)
-		lfo.start()
-
-		freqs.forEach((f, i) => {
-			const osc = this.ctx.createOscillator()
-			osc.type = 'sine'
-			osc.frequency.value = f
-			osc.detune.value = i === 0 ? -4 : (i === 1 ? 3 : -2)
-			osc.connect(filter)
-			this._trackNode(osc)
-			osc.start()
-		})
-	}
-
-	_startWarmPadLoop(destination, keepCurrentChord = false) {
-		let isFirstStep = keepCurrentChord
-
-		const playNextChord = () => {
+	_startHeroicHarmonicFoundation(destination) {
+		const stepChord = () => {
 			if (!this.isPlaying || this.isPaused) return
 			if (typeof document !== 'undefined' && document.hidden) {
-				this._setTimer(playNextChord, 1000)
+				this._setTimer(stepChord, 1000)
 				return
 			}
 
-			if (!isFirstStep) {
-				this.currentChordIndex = this._pickNextChordIndex()
-			}
-			isFirstStep = false
+			const chord = this.heroicProgression[this.currentChordIndex]
+			this.currentChordIndex = (this.currentChordIndex + 1) % this.heroicProgression.length
 
-			const chord = this.chords[this.currentChordIndex]
-			const duration = 24 + this._random() * 8
-			const fadeTime = duration * 0.48
-			const nextStartDelay = duration * 0.45
+			const duration = 12
+			const fadeTime = 4.0
 			const now = this.ctx.currentTime
-			const voiceCount = chord.length
 
-			const filterPeak = 180 + this._random() * 65
+			const voices = [
+				{ freq: chord.sub,     type: 'sine',     gain: 0.15, detune: -3, pan: 0 },
+				{ freq: chord.fifth,   type: 'triangle', gain: 0.08, detune: 4,  pan: -0.35 },
+				{ freq: chord.color,   type: 'triangle', gain: 0.06, detune: -4, pan: 0.35 },
+				{ freq: chord.shimmer, type: 'sine',     gain: 0.045, detune: 5, pan: 0.15 }
+			]
 
-			for (let idx = 0; idx < voiceCount; idx++) {
+			const filter = this.ctx.createBiquadFilter()
+			filter.type = 'lowpass'
+			// Фильтр открывается к кульминации каждого аккорда, создавая "волну трепета"
+			filter.frequency.setValueAtTime(190, now)
+			filter.frequency.linearRampToValueAtTime(340, now + duration * 0.55)
+			filter.frequency.linearRampToValueAtTime(185, now + duration)
+
+			const groupGain = this.ctx.createGain()
+			groupGain.gain.setValueAtTime(0.0001, now)
+			groupGain.gain.exponentialRampToValueAtTime(1.0, now + fadeTime)
+			groupGain.gain.setValueAtTime(1.0, now + duration - fadeTime)
+			groupGain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+
+			filter.connect(groupGain)
+			groupGain.connect(destination)
+			groupGain.connect(this.reverbNode)
+
+			voices.forEach((v) => {
 				const osc = this.ctx.createOscillator()
-				const filter = this.ctx.createBiquadFilter()
 				const panner = this.ctx.createStereoPanner()
-				const voiceGain = this.ctx.createGain()
+				const oscGain = this.ctx.createGain()
 
-				osc.type = 'sine'
-				osc.frequency.value = chord[idx]
-				osc.detune.value = (this._random() - 0.5) * 16
+				osc.type = v.type
+				osc.frequency.value = v.freq
+				osc.detune.value = v.detune
+				panner.pan.value = v.pan
+				oscGain.gain.value = v.gain
 
-				filter.type = 'lowpass'
-				filter.frequency.setValueAtTime(110, now)
-				filter.frequency.linearRampToValueAtTime(filterPeak, now + duration * 0.5)
-				filter.frequency.linearRampToValueAtTime(105, now + duration)
-
-				panner.pan.value = voiceCount > 1 ? (idx / (voiceCount - 1)) * 1.6 - 0.8 : 0
-
-				const baseWeight = idx === 0 ? 0.28 : (idx === 1 ? 0.18 : 0.08)
-				const peakGain = baseWeight / voiceCount
-
-				voiceGain.gain.setValueAtTime(0.0001, now)
-				voiceGain.gain.exponentialRampToValueAtTime(peakGain, now + fadeTime)
-				voiceGain.gain.setValueAtTime(peakGain, now + duration - fadeTime)
-				voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
-
-				osc.connect(filter)
-				filter.connect(panner)
-				panner.connect(voiceGain)
-				voiceGain.connect(destination)
-				voiceGain.connect(this.reverbNode)
+				osc.connect(panner)
+				panner.connect(oscGain)
+				oscGain.connect(filter)
 
 				this._trackNode(osc)
 				osc.start(now)
-				osc.stop(now + duration + 0.2)
+				osc.stop(now + duration + 0.15)
+			})
+
+			this._setTimer(stepChord, (duration - fadeTime) * 1000)
+		}
+
+		stepChord()
+	}
+	_startKineticPulse(destination) {
+		const beatIntervalMs = 920
+
+		const tickPulse = () => {
+			if (!this.isPlaying || this.isPaused) return
+			if (typeof document !== 'undefined' && document.hidden) {
+				this._setTimer(tickPulse, 1000)
+				return
 			}
 
-			this._setTimer(playNextChord, nextStartDelay * 1000)
+			const now = this.ctx.currentTime
+			const osc = this.ctx.createOscillator()
+			const filter = this.ctx.createBiquadFilter()
+			const gain = this.ctx.createGain()
+
+			osc.type = 'triangle'
+			osc.frequency.value = 65.41
+
+			filter.type = 'lowpass'
+			filter.frequency.setValueAtTime(140, now)
+			filter.frequency.exponentialRampToValueAtTime(75, now + 0.45)
+
+			gain.gain.setValueAtTime(0.0001, now)
+			gain.gain.exponentialRampToValueAtTime(0.065, now + 0.06)
+			gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55)
+
+			osc.connect(filter)
+			filter.connect(gain)
+			gain.connect(destination)
+
+			this._trackNode(osc)
+			osc.start(now)
+			osc.stop(now + 0.6)
+
+			this._setTimer(tickPulse, beatIntervalMs)
 		}
 
-		playNextChord()
+		tickPulse()
 	}
 
-	_startSolarWind(destination) {
-		const bufferSize = this.ctx.sampleRate * 6
-		const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)
-		const data = buffer.getChannelData(0)
-
-		let lastOut = 0.0
-		for (let i = 0; i < bufferSize; i++) {
-			const white = this._random() * 2 - 1
-			data[i] = (lastOut + (0.02 * white)) / 1.02
-			lastOut = data[i]
-			data[i] *= 0.8
-		}
-
-		const noise = this.ctx.createBufferSource()
-		noise.buffer = buffer
-		noise.loop = true
-
+	_playWonderNote(startTime, freq, duration, panValue, peakVolume) {
+		const osc = this.ctx.createOscillator()
+		const fifthOsc = this.ctx.createOscillator()
 		const filter = this.ctx.createBiquadFilter()
-		filter.type = 'lowpass'
-		filter.frequency.value = 140
-		filter.Q.value = 0.5
-
+		const panner = this.ctx.createStereoPanner()
 		const gain = this.ctx.createGain()
-		gain.gain.value = 0.16
 
-		noise.connect(filter)
-		filter.connect(gain)
-		gain.connect(destination)
+		osc.type = 'triangle'
+		osc.frequency.value = freq
+
+		fifthOsc.type = 'sine'
+		fifthOsc.frequency.value = freq * 1.498 // Чистая квинта
+
+		filter.type = 'lowpass'
+		filter.frequency.setValueAtTime(480, startTime)
+		filter.frequency.linearRampToValueAtTime(680, startTime + duration * 0.25)
+		filter.frequency.exponentialRampToValueAtTime(340, startTime + duration)
+
+		panner.pan.value = panValue
+
+		const attack = duration * 0.18
+		const release = duration * 0.82
+
+		gain.gain.setValueAtTime(0.0001, startTime)
+		gain.gain.exponentialRampToValueAtTime(peakVolume, startTime + attack)
+		gain.gain.exponentialRampToValueAtTime(0.0001, startTime + attack + release)
+
+		const fifthGain = this.ctx.createGain()
+		fifthGain.gain.value = 0.25
+
+		osc.connect(filter)
+		fifthOsc.connect(fifthGain)
+		fifthGain.connect(filter)
+
+		filter.connect(panner)
+		panner.connect(gain)
+
 		gain.connect(this.reverbNode)
 
-		this._trackNode(noise)
-		noise.start()
+		const dryGain = this.ctx.createGain()
+		dryGain.gain.value = 0.35
+		gain.connect(dryGain)
+		dryGain.connect(this._destination)
+
+		this._trackNode(osc)
+		this._trackNode(fifthOsc)
+		osc.start(startTime)
+		fifthOsc.start(startTime)
+		osc.stop(startTime + duration + 0.1)
+		fifthOsc.stop(startTime + duration + 0.1)
 	}
 
-	_createDarkReverb(duration, decay) {
+	_scheduleWonderMotif() {
+		if (!this.isPlaying || this.isPaused) return
+
+		const pauseBeforeNextMotif = 4500 + this._random() * 3500
+
+		this._setTimer(() => {
+			if (!this.isPlaying || this.isPaused) return
+			if (typeof document !== 'undefined' && document.hidden) {
+				this._scheduleWonderMotif()
+				return
+			}
+
+			const now = this.ctx.currentTime
+			const notesInPhrase = this._random() < 0.5 ? 3 : 4
+			let currentIdx = Math.floor(this._random() * 5)
+			let timeCursor = now
+			let panCursor = (this._random() - 0.5) * 1.0
+
+			for (let i = 0; i < notesInPhrase; i++) {
+				const freq = this.lydianPool[currentIdx]
+				const noteDuration = 3.8 + this._random() * 1.5
+				const peak = 0.032 + this._random() * 0.01
+
+				this._playWonderNote(timeCursor, freq, noteDuration, panCursor, peak)
+
+				// Широкие, смелые интервалы вверх (на 2-3 ступени) передают чувство вызова и полета
+				const jumpUp = this._random() < 0.78
+				const step = (jumpUp ? 1 : -1) * (this._random() < 0.6 ? 2 : 1)
+				currentIdx = Math.max(0, Math.min(this.lydianPool.length - 1, currentIdx + step))
+
+				timeCursor += 1.35 + this._random() * 0.75
+				panCursor = Math.max(-0.8, Math.min(0.8, panCursor + (this._random() - 0.5) * 0.6))
+			}
+
+			const totalPhraseMs = (timeCursor - now) * 1000
+			this._setTimer(() => this._scheduleWonderMotif(), totalPhraseMs + pauseBeforeNextMotif)
+		}, 800)
+	}
+
+	_createEpicReverb(duration, decay) {
 		const length = Math.floor(this.ctx.sampleRate * duration)
 		const impulse = this.ctx.createBuffer(2, length, this.ctx.sampleRate)
 
@@ -340,7 +406,7 @@ export class SpaceAmbientEngine {
 			let prev = 0
 			for (let i = 0; i < length; i++) {
 				const white = (this._random() * 2 - 1) * Math.pow(1 - i / length, decay)
-				prev = prev * 0.85 + white * 0.15
+				prev = prev * 0.75 + white * 0.25
 				data[i] = prev
 			}
 		}
