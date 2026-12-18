@@ -5,39 +5,31 @@ export class SpaceAmbientEngine {
 		this.ctx = null
 		this.masterGain = null
 		this.reverbNode = null
-		this.targetVolume = 0.35
-		this.crackleMaxVolume = 0.085
+		this.targetVolume = 0.45
 		this.isPlaying = false
 		this.isPaused = false
 		this.timers = new Set()
 		this.activeNodes = new Set()
 		this._destination = null
 		this._stopTimer = null
-
 		this._pool = new Uint32Array(16384)
 		this._poolIndex = this._pool.length
 
 		this.chords = [
-			[110.00, 164.81, 196.00, 246.94, 329.63], // 0: Am9
-			[110.00, 164.81, 220.00, 246.94, 329.63], // 1: Asus2/9
-			[87.31,  130.81, 174.61, 220.00, 329.63], // 2: Fmaj7
-			[98.00,  130.81, 164.81, 246.94, 329.63], // 3: Cmaj7/G
-			[98.00,  146.83, 196.00, 246.94, 293.66], // 4: G6
-			[82.41,  123.47, 164.81, 196.00, 293.66]  // 5: Em7
+			[36.71, 55.00, 110.00, 164.81, 246.94], // 0: D2 / A2 / E3 / B3
+			[32.70, 65.41, 98.00, 146.83, 196.00],  // 1: C1 / C2 / G2 / D3 / G3
+			[41.20, 61.74, 123.47, 164.81, 220.00], // 2: E1 / B1 / B2 / E3 / A3
+			[36.71, 73.42, 110.00, 146.83, 220.00]  // 3: D1 / D2 / A2 / D3 / A3
 		]
 
 		this.transitions = [
-			[1, 2, 3], // Am9 -> в Asus2, Fmaj7 | Cmaj7
-			[0, 3, 5], // Asus2 -> в Am9, Cmaj7 | Em7
-			[0, 3, 4], // Fmaj7 -> в Am9, Cmaj7 | G6
-			[0, 1, 4], // Cmaj7 -> в Am9, Asus2 | G6
-			[2, 3, 5], // G6 -> в Fmaj7, Cmaj7 | Em7
-			[0, 1, 4]  // Em7 -> в Am9, Asus2 | G6
+			[1, 2, 3],
+			[0, 2, 3],
+			[0, 1, 3],
+			[0, 1, 2]
 		]
 
-		this.sparkleNotes = [392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 987.77, 1046.50]
 		this.currentChordIndex = 0
-
 		this._onVisibilityChange = this._handleVisibilityChange.bind(this)
 		this._onUserResume = this._handleUserResume.bind(this)
 	}
@@ -95,19 +87,16 @@ export class SpaceAmbientEngine {
 
 	async start() {
 		if (this.targetVolume <= 0.001) {
-			this.targetVolume = 0.35
+			this.targetVolume = 0.45
 		}
-
 		if (this.isPlaying && this.isPaused) {
 			await this.resume()
 			return
 		}
-
 		if (this.isPlaying) {
 			this.setVolume(this.targetVolume)
 			return
 		}
-
 		if (this._stopTimer) {
 			clearTimeout(this._stopTimer)
 			this._stopTimer = null
@@ -120,7 +109,6 @@ export class SpaceAmbientEngine {
 		if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
 			await this.ctx.resume()
 		}
-
 		if (this.ctx.state !== 'running') {
 			console.warn('SpaceAmbientEngine: AudioContext locked.')
 			return
@@ -131,23 +119,24 @@ export class SpaceAmbientEngine {
 		const now = this.ctx.currentTime
 
 		const compressor = this.ctx.createDynamicsCompressor()
-		compressor.threshold.value = -18
-		compressor.ratio.value = 4
+		compressor.threshold.value = -20
+		compressor.knee.value = 12
+		compressor.ratio.value = 3
 		this._destination = compressor
 
 		this.masterGain = this.ctx.createGain()
 		this.masterGain.gain.setValueAtTime(0.0001, now)
 		this.masterGain.gain.exponentialRampToValueAtTime(
 			Math.max(0.0001, this.targetVolume),
-			now + 3.5
+			now + 5.0
 		)
 
-		this.reverbNode = this._createReverb(4.5, 2.4)
+		this.reverbNode = this._createDarkReverb(7.5, 3.2)
 		const reverbGain = this.ctx.createGain()
-		reverbGain.gain.value = 0.7
-
+		reverbGain.gain.value = 0.85
 		this.reverbNode.connect(reverbGain)
 		reverbGain.connect(compressor)
+
 		compressor.connect(this.masterGain)
 		this.masterGain.connect(this.ctx.destination)
 
@@ -158,42 +147,34 @@ export class SpaceAmbientEngine {
 			window.addEventListener('pointerup', this._onUserResume, { passive: true })
 		}
 
-		this._startContinuousDrone(compressor)
-		this._startPadLoop(compressor)
-		this._startSpaceDust(compressor)
-		this._scheduleSparkle()
-		this._scheduleNaturalCrackle()
+		this._startDeepSubDrone(compressor)
+		this._startWarmPadLoop(compressor)
+		this._startSolarWind(compressor)
 	}
 
 	pause() {
 		if (!this.isPlaying || this.isPaused) return
 		this.isPaused = true
 		this._clearTimers()
-
 		if (this.masterGain && this.ctx) {
 			const now = this.ctx.currentTime
 			this.masterGain.gain.cancelScheduledValues(now)
-			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.25)
+			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.4)
 		}
 	}
 
 	async resume() {
 		if (!this.isPlaying || !this.isPaused) return
-
 		if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
 			await this.ctx.resume()
 		}
-
 		this.isPaused = false
 		if (this.masterGain && this.ctx) {
 			const now = this.ctx.currentTime
 			this.masterGain.gain.cancelScheduledValues(now)
-			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.5)
+			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.8)
 		}
-
-		this._startPadLoop(this._destination, true)
-		this._scheduleSparkle()
-		this._scheduleNaturalCrackle()
+		this._startWarmPadLoop(this._destination, true)
 	}
 
 	_handleUserResume() {
@@ -206,34 +187,32 @@ export class SpaceAmbientEngine {
 	_handleVisibilityChange() {
 		if (!this.ctx || !this.masterGain) return
 		const now = this.ctx.currentTime
-
 		if (document.hidden) {
-			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.3)
+			this.masterGain.gain.setTargetAtTime(0.0001, now, 0.4)
 		} else if (this.isPlaying && !this.isPaused) {
 			if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
 				this.ctx.resume().catch(() => {})
 			}
-			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.6)
+			this.masterGain.gain.setTargetAtTime(Math.max(0.0001, this.targetVolume), now, 0.8)
 		}
 	}
 
-	_startContinuousDrone(destination) {
-		const freqs = [55.00, 110.00]
+	_startDeepSubDrone(destination) {
+		const freqs = [36.71, 55.00, 73.42]
 		const filter = this.ctx.createBiquadFilter()
 		filter.type = 'lowpass'
-		filter.frequency.value = 180
+		filter.frequency.value = 110
 
 		const lfo = this.ctx.createOscillator()
 		const lfoGain = this.ctx.createGain()
 		lfo.type = 'sine'
-		lfo.frequency.value = 0.055
-		lfoGain.gain.value = 70
+		lfo.frequency.value = 0.035
+		lfoGain.gain.value = 35
 		lfo.connect(lfoGain)
 		lfoGain.connect(filter.frequency)
 
 		const droneGain = this.ctx.createGain()
-		droneGain.gain.value = 0.055
-
+		droneGain.gain.value = 0.14
 		filter.connect(droneGain)
 		droneGain.connect(destination)
 		droneGain.connect(this.reverbNode)
@@ -245,14 +224,14 @@ export class SpaceAmbientEngine {
 			const osc = this.ctx.createOscillator()
 			osc.type = 'sine'
 			osc.frequency.value = f
-			osc.detune.value = i === 0 ? -3 : 4
+			osc.detune.value = i === 0 ? -4 : (i === 1 ? 3 : -2)
 			osc.connect(filter)
 			this._trackNode(osc)
 			osc.start()
 		})
 	}
 
-	_startPadLoop(destination, keepCurrentChord = false) {
+	_startWarmPadLoop(destination, keepCurrentChord = false) {
 		let isFirstStep = keepCurrentChord
 
 		const playNextChord = () => {
@@ -268,12 +247,13 @@ export class SpaceAmbientEngine {
 			isFirstStep = false
 
 			const chord = this.chords[this.currentChordIndex]
-			const duration = 16 + this._random() * 4
-			const fadeTime = duration * 0.45
+			const duration = 24 + this._random() * 8
+			const fadeTime = duration * 0.48
 			const nextStartDelay = duration * 0.45
 			const now = this.ctx.currentTime
 			const voiceCount = chord.length
-			const filterPeak = 420 + this._random() * 160
+
+			const filterPeak = 180 + this._random() * 65
 
 			for (let idx = 0; idx < voiceCount; idx++) {
 				const osc = this.ctx.createOscillator()
@@ -281,18 +261,20 @@ export class SpaceAmbientEngine {
 				const panner = this.ctx.createStereoPanner()
 				const voiceGain = this.ctx.createGain()
 
-				osc.type = idx === 0 ? 'sine' : (idx % 2 === 0 ? 'triangle' : 'sine')
+				osc.type = 'sine'
 				osc.frequency.value = chord[idx]
-				osc.detune.value = (this._random() - 0.5) * 14
+				osc.detune.value = (this._random() - 0.5) * 16
 
 				filter.type = 'lowpass'
-				filter.frequency.setValueAtTime(190, now)
+				filter.frequency.setValueAtTime(110, now)
 				filter.frequency.linearRampToValueAtTime(filterPeak, now + duration * 0.5)
-				filter.frequency.linearRampToValueAtTime(180, now + duration)
+				filter.frequency.linearRampToValueAtTime(105, now + duration)
 
-				panner.pan.value = voiceCount > 1 ? (idx / (voiceCount - 1)) * 1.4 - 0.7 : 0
+				panner.pan.value = voiceCount > 1 ? (idx / (voiceCount - 1)) * 1.6 - 0.8 : 0
 
-				const peakGain = (idx === 0 ? 0.19 : 0.095) / voiceCount
+				const baseWeight = idx === 0 ? 0.28 : (idx === 1 ? 0.18 : 0.08)
+				const peakGain = baseWeight / voiceCount
+
 				voiceGain.gain.setValueAtTime(0.0001, now)
 				voiceGain.gain.exponentialRampToValueAtTime(peakGain, now + fadeTime)
 				voiceGain.gain.setValueAtTime(peakGain, now + duration - fadeTime)
@@ -306,7 +288,7 @@ export class SpaceAmbientEngine {
 
 				this._trackNode(osc)
 				osc.start(now)
-				osc.stop(now + duration + 0.1)
+				osc.stop(now + duration + 0.2)
 			}
 
 			this._setTimer(playNextChord, nextStartDelay * 1000)
@@ -315,29 +297,17 @@ export class SpaceAmbientEngine {
 		playNextChord()
 	}
 
-	_startSpaceDust(destination) {
-		const bufferSize = this.ctx.sampleRate * 4
+	_startSolarWind(destination) {
+		const bufferSize = this.ctx.sampleRate * 6
 		const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)
 		const data = buffer.getChannelData(0)
 
-		let b0 = 0
-		let b1 = 0
-		let b2 = 0
-		let b3 = 0
-		let b4 = 0
-		let b5 = 0
-		let b6 = 0
-
+		let lastOut = 0.0
 		for (let i = 0; i < bufferSize; i++) {
 			const white = this._random() * 2 - 1
-			b0 = 0.99886 * b0 + white * 0.0555179
-			b1 = 0.99332 * b1 + white * 0.0750759
-			b2 = 0.96900 * b2 + white * 0.1538520
-			b3 = 0.86650 * b3 + white * 0.3104856
-			b4 = 0.55000 * b4 + white * 0.5329522
-			b5 = -0.7616 * b5 - white * 0.0168980
-			data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.02
-			b6 = white * 0.115926
+			data[i] = (lastOut + (0.02 * white)) / 1.02
+			lastOut = data[i]
+			data[i] *= 0.8
 		}
 
 		const noise = this.ctx.createBufferSource()
@@ -345,176 +315,33 @@ export class SpaceAmbientEngine {
 		noise.loop = true
 
 		const filter = this.ctx.createBiquadFilter()
-		filter.type = 'bandpass'
-		filter.frequency.value = 320
-		filter.Q.value = 0.7
+		filter.type = 'lowpass'
+		filter.frequency.value = 140
+		filter.Q.value = 0.5
 
 		const gain = this.ctx.createGain()
-		gain.gain.value = 0.12
+		gain.gain.value = 0.16
 
 		noise.connect(filter)
 		filter.connect(gain)
 		gain.connect(destination)
+		gain.connect(this.reverbNode)
 
 		this._trackNode(noise)
 		noise.start()
 	}
 
-	_triggerSparkleNote(startTime, freq, panValue, peakVolume, tailDuration) {
-		const osc = this.ctx.createOscillator()
-		const gain = this.ctx.createGain()
-		const panner = this.ctx.createStereoPanner()
-
-		osc.type = 'sine'
-		osc.frequency.value = freq
-		panner.pan.value = panValue
-
-		gain.gain.setValueAtTime(0.0001, startTime)
-		gain.gain.exponentialRampToValueAtTime(peakVolume, startTime + 0.4)
-		gain.gain.exponentialRampToValueAtTime(0.0001, startTime + tailDuration)
-
-		osc.connect(panner)
-		panner.connect(gain)
-		gain.connect(this.reverbNode)
-
-		this._trackNode(osc)
-		osc.start(startTime)
-		osc.stop(startTime + tailDuration + 0.1)
-	}
-
-	_scheduleSparkle() {
-		if (!this.isPlaying || this.isPaused) return
-
-		const delay = 6000 + this._random() * 9000
-		this._setTimer(() => {
-			if (!this.isPlaying || this.isPaused) return
-			if (typeof document !== 'undefined' && document.hidden) {
-				this._scheduleSparkle()
-				return
-			}
-
-			const idx = Math.floor(this._random() * this.sparkleNotes.length)
-			const freq = this.sparkleNotes[idx]
-			const now = this.ctx.currentTime
-			const pan = this._random() * 1.6 - 0.8
-			const tail = 3.5 + this._random() * 2.5
-			const peak = 0.02 + this._random() * 0.012
-
-			this._triggerSparkleNote(now, freq, pan, peak, tail)
-
-			if (this._random() < 0.25) {
-				const replyOffset = 0.5 + this._random() * 0.6
-				const replyIdx = (idx + 2) % this.sparkleNotes.length
-				const replyFreq = this.sparkleNotes[replyIdx]
-				this._triggerSparkleNote(
-					now + replyOffset,
-					replyFreq,
-					-pan * 0.8,
-					peak * 0.6,
-					tail * 1.1
-				)
-			}
-
-			this._scheduleSparkle()
-		}, delay)
-	}
-
-	_scheduleNaturalCrackle() {
-		if (!this.isPlaying || this.isPaused || !this._destination) return
-
-		const silenceDelay = 1500 + Math.pow(this._random(), 1.6) * 14000
-
-		this._setTimer(() => {
-			if (!this.isPlaying || this.isPaused || !this._destination) return
-			if (typeof document !== 'undefined' && document.hidden) {
-				this._scheduleNaturalCrackle()
-				return
-			}
-
-			const durationSec = 0.4 + Math.pow(this._random(), 1.8) * 4.4
-			this._playUniqueCrackleEvent(durationSec)
-
-			this._setTimer(() => this._scheduleNaturalCrackle(), durationSec * 1000)
-		}, silenceDelay)
-	}
-
-	_playUniqueCrackleEvent(durationSec) {
-		const sampleRate = this.ctx.sampleRate
-		const sampleCount = Math.floor(sampleRate * durationSec)
-		const buffer = this.ctx.createBuffer(2, sampleCount, sampleRate)
-
-		const density = 0.0008 + this._random() * 0.0026
-		const grainDecay = 0.86 + this._random() * 0.09
-
-		for (let ch = 0; ch < 2; ch++) {
-			const data = buffer.getChannelData(ch)
-			let env = 0
-
-			for (let i = 0; i < sampleCount; i++) {
-				if (this._random() < density) {
-					env = Math.pow(this._random(), 2.0)
-				}
-
-				if (env > 0.0005) {
-					data[i] = (this._random() * 2 - 1) * env
-					env *= grainDecay
-				} else {
-					data[i] = 0
-				}
-			}
-		}
-
-		const now = this.ctx.currentTime
-		const activeDuration = durationSec * 0.6
-
-		const source = this.ctx.createBufferSource()
-		source.buffer = buffer
-
-		const filter = this.ctx.createBiquadFilter()
-		filter.type = 'bandpass'
-		const startFreq = 1300 + this._random() * 1100
-		const endFreq = 1300 + this._random() * 1100
-
-		filter.frequency.setValueAtTime(startFreq, now)
-		filter.frequency.linearRampToValueAtTime(endFreq, now + activeDuration)
-		filter.frequency.exponentialRampToValueAtTime(650, now + durationSec)
-		filter.Q.value = 1.0 + this._random() * 1.2
-
-		const panner = this.ctx.createStereoPanner()
-		panner.pan.setValueAtTime((this._random() - 0.5) * 1.2, now)
-		panner.pan.linearRampToValueAtTime((this._random() - 0.5) * 1.2, now + durationSec)
-
-		const gain = this.ctx.createGain()
-		const peakLimit = this.crackleMaxVolume * (0.3 + this._random() * 0.7)
-		const steps = 2 + Math.floor(this._random() * 3)
-
-		gain.gain.setValueAtTime(0.0001, now)
-		for (let s = 1; s <= steps; s++) {
-			const timePoint = now + (activeDuration * s) / steps
-			const level = 0.0001 + peakLimit * Math.pow(this._random(), 1.3)
-			gain.gain.linearRampToValueAtTime(level, timePoint)
-		}
-		gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec)
-
-		source.connect(filter)
-		filter.connect(panner)
-		panner.connect(gain)
-		gain.connect(this._destination)
-		gain.connect(this.reverbNode)
-
-		this._trackNode(source)
-		source.start(now)
-		source.stop(now + durationSec + 0.02)
-	}
-
-	_createReverb(duration, decay) {
+	_createDarkReverb(duration, decay) {
 		const length = Math.floor(this.ctx.sampleRate * duration)
 		const impulse = this.ctx.createBuffer(2, length, this.ctx.sampleRate)
 
 		for (let channel = 0; channel < 2; channel++) {
 			const data = impulse.getChannelData(channel)
+			let prev = 0
 			for (let i = 0; i < length; i++) {
-				data[i] = (this._random() * 2 - 1) * Math.pow(1 - i / length, decay)
+				const white = (this._random() * 2 - 1) * Math.pow(1 - i / length, decay)
+				prev = prev * 0.85 + white * 0.15
+				data[i] = prev
 			}
 		}
 
@@ -528,13 +355,10 @@ export class SpaceAmbientEngine {
 		this.targetVolume = clamped
 		if (!this.masterGain || !this.ctx || this.isPaused) return
 		if (typeof document !== 'undefined' && document.hidden) return
-		this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.2)
+		this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.3)
 	}
 
-	setCrackleLevel(level) {
-		const clamped = Math.max(0, Math.min(1, level))
-		this.crackleMaxVolume = clamped * 0.17
-	}
+	setCrackleLevel() {}
 
 	stop() {
 		if (!this.isPlaying) return
@@ -553,12 +377,12 @@ export class SpaceAmbientEngine {
 			const now = this.ctx.currentTime
 			this.masterGain.gain.cancelScheduledValues(now)
 			this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now)
-			this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 2)
+			this.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5)
 
 			this._stopTimer = setTimeout(() => {
 				this._stopTimer = null
 				this._cleanupActiveNodes()
-			}, 2100)
+			}, 2600)
 		}
 	}
 }
