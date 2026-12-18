@@ -31,7 +31,7 @@ const ambient = new SpaceAmbientEngine()
 const sound = new SoundHaptic(ambient)
 
 const size = calculateSize()
-let { numUrl, clearLevel } = checkLevelUrl(levels.length - 1)
+let { numUrl, clearLevel } = checkLevelUrl(levels.length - 2)
 const numbersUpdate = numbers(size)
 const showScreen = screen()
 const updateInstallLevel = install()
@@ -61,6 +61,7 @@ const next = () => {
 }
 
 const generate = (n) => {
+	hintBtn.hidden = num === levels.length - 1
 	delay(300).then(() => {
 		sound.playSpawn()
 		gridContainer.classList.remove('win')
