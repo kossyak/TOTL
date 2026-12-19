@@ -180,6 +180,14 @@ ul {
     width: 2.5rem;
 }
 
+#installBtn {
+    gap: 1em;
+    align-items: center;
+    svg {
+        width: 1.5em;
+    }
+}
+
 .square-container {
     position: absolute;
     right: .5rem;
