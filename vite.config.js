@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-	base: '/',
+	base: './',
 	plugins: [
 		VitePWA({
 			registerType: 'autoUpdate',
@@ -10,8 +10,8 @@ export default defineConfig({
 			manifest: {
 				name: 'TOTL: Minimalist Logic Game',
 				short_name: 'TOTL',
-				start_url: '/',
-				scope: '/',
+				start_url: './',
+				scope: './',
 				display: 'standalone',
 				orientation: 'landscape',
 				background_color: '#000000',
