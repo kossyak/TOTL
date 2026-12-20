@@ -8,7 +8,7 @@ export default defineConfig({
 			registerType: 'autoUpdate',
 			includeAssets: ['assets/logo.svg', 'assets/apple-touch-icon.png', 'assets/icon512.png'],
 			manifest: {
-				name: 'TOTL: Minimalist Logic Game',
+				name: 'TOTL | Minimalist Logic Game',
 				short_name: 'TOTL',
 				start_url: './',
 				scope: './',
