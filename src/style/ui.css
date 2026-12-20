@@ -18,9 +18,10 @@
     align-items: center;
     justify-content: center;
     background-color: black;
-    z-index: 11;
+    z-index: 100;
     p {
         will-change: transform;
+        rotate: 90deg;
     }
 }
 #info:popover-open {

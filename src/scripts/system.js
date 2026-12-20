@@ -2,9 +2,9 @@ import { Floating } from './Floating.js'
 
 const info = document.getElementById('info')
 const floating = new Floating(info.firstElementChild, {
-	intensity: 10,
+	intensity: 9,
 	scaleIntensity: 0.003,
-	speed: 0.00025
+	speed: 0.0003
 })
 
 function enterFullscreenOnFirstInteraction() {
